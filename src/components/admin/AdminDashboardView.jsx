@@ -1,386 +1,328 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
-  Shirt,
-  CheckCircle2,
-  Wrench,
-  MessageCircle,
+  Package,
+  CalendarHeart,
+  TrendingUp,
+  TrendingDown,
   Wallet,
-  Settings,
-  ExternalLink,
-  Sparkles,
+  Flame,
   ArrowRight,
-  ArrowDownLeft,
+  ExternalLink,
   MapPin
 } from 'lucide-react';
-import { STUDIO_CONFIG } from '../../data/studioData';
+
+import { ONE_STOP_DIVISIONS } from '../../data/packageData';
+
+const DEFAULT_MONTH = new Date().toISOString().slice(0, 7);
+
+function formatDateId(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
 
 export function AdminDashboardView({
-  kebayas = [],
+  packages = [],
+  bookings = [],
   financeEntries = [],
-  studioConfig = STUDIO_CONFIG,
+  woConfig,
   onNavigate,
   onOpenPublicWeb
 }) {
-  const cfg = { ...STUDIO_CONFIG, ...studioConfig };
-  const readyCount = kebayas.filter((k) => k.status === 'Available').length;
-  const maintCount = kebayas.filter((k) => k.status !== 'Available').length;
-  const activeFacilities = (cfg.facilities || []).filter((f) => f.enabled);
+  const activePackagesCount = packages.filter((p) => p.status !== 'Inactive').length;
 
-  const totalRevenue = financeEntries.reduce((sum, e) => sum + (e.amount || 0), 0);
-  const totalRentals = financeEntries.length;
-  const topKebaya = (() => {
-    const counts = new Map();
-    financeEntries.forEach((e) => {
-      const label = e.itemCode || e.itemName;
-      counts.set(label, (counts.get(label) || 0) + 1);
-    });
-    let best = null;
-    counts.forEach((c, label) => {
-      if (!best || c > best.count) best = { label, count: c };
-    });
-    return best;
-  })();
+  const upcomingBookings = useMemo(() => {
+    return [...bookings]
+      .filter((b) => b.status !== 'Selesai')
+      .sort((a, b) => (a.eventDate || '').localeCompare(b.eventDate || ''));
+  }, [bookings]);
 
-  const recentKebayas = kebayas.slice(0, 4);
-  const recentFinance = financeEntries.slice(0, 4);
+  const topPackage = useMemo(() => {
+    if (!packages.length) return null;
+    return [...packages].sort((a, b) => (b.timesBooked || 0) - (a.timesBooked || 0))[0];
+  }, [packages]);
+
+  // Hitung Pemasukan, Pengeluaran, dan Laba Bersih untuk bulan terbaru yang ada datanya (atau bulan berjalan)
+  const monthlySummary = useMemo(() => {
+    const months = financeEntries
+      .map((e) => (e.date || '').slice(0, 7))
+      .filter((m) => m.length === 7)
+      .sort((a, b) => b.localeCompare(a));
+    const activeMonth = months[0] || DEFAULT_MONTH;
+
+    const monthEntries = financeEntries.filter((e) => (e.date || '').startsWith(activeMonth));
+    const income = monthEntries
+      .filter((e) => e.type !== 'expense')
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    const expense = monthEntries
+      .filter((e) => e.type === 'expense')
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    return {
+      month: activeMonth,
+      income,
+      expense,
+      netProfit: income - expense
+    };
+  }, [financeEntries]);
 
   return (
-    <div className="p-4 sm:p-8 space-y-6 max-w-6xl">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-3xl font-bold text-stone-900">
-            Ringkasan Studio {cfg.name}
-          </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Kelola katalog kebaya, laporan keuangan internal, nomor WhatsApp Admin 1 &amp; 2, serta info web publik.
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A7B43]">
+            Ringkasan Operasional WO
+          </span>
+          <h1 className="font-serif text-3xl font-bold text-stone-900 mt-0.5">
+            Selamat Datang, Admin {woConfig?.name}
+          </h1>
+          <p className="text-xs text-stone-500 mt-1">
+            Pantau jadwal pernikahan terdekat, paket terlaris, dan arus kas bulanan dalam satu layar.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onOpenPublicWeb}
-          className="hidden lg:inline-flex px-4 py-2.5 rounded-full bg-white hover:bg-[#FAF0F3] text-[#7A1C30] border border-[#E5C3CE] text-xs font-semibold items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="self-start sm:self-auto btn-glass px-4 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
         >
-          <ExternalLink className="w-3.5 h-3.5" />
-          <span>Pratinjau Web Publik</span>
+          <ExternalLink className="w-3.5 h-3.5 text-[#3F5E4D]" />
+          <span>Buka Katalog Publik</span>
         </button>
       </div>
 
-      {/* 4 Compact Summary Cards (2x2 on HP, 4-Col on Desktop) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-xs">
-          <div className="flex items-center justify-between gap-1 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500 truncate">
-              Koleksi
+      {/* Primary KPI Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+              Paket Aktif
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-50 text-[#7A1C30] flex items-center justify-center flex-shrink-0">
-              <Shirt className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="w-9 h-9 rounded-2xl bg-[#EEF3EF] text-[#3F5E4D] flex items-center justify-center">
+              <Package className="w-4 h-4" />
             </span>
           </div>
-          <p className="font-sans text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums leading-none">
-            {kebayas.length}
+          <p className="font-serif text-3xl font-bold text-stone-900">
+            {activePackagesCount}{' '}
+            <span className="text-sm font-sans font-normal text-stone-400">
+              / {packages.length}
+            </span>
           </p>
-          <p className="text-[10.5px] text-stone-500 mt-1.5">Tampil di katalog publik</p>
+          <button
+            type="button"
+            onClick={() => onNavigate('packages')}
+            className="text-[11px] font-semibold text-[#3F5E4D] inline-flex items-center gap-1 hover:underline cursor-pointer"
+          >
+            Kelola Paket &amp; Add-on <ArrowRight className="w-3 h-3" />
+          </button>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-xs">
-          <div className="flex items-center justify-between gap-1 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500 truncate">
-              Ready
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+              Acara Terjadwal
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="w-9 h-9 rounded-2xl bg-[#F8F3E8] text-[#9A7B43] flex items-center justify-center">
+              <CalendarHeart className="w-4 h-4" />
             </span>
           </div>
-          <p className="font-sans text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums leading-none">
-            {readyCount}
+          <p className="font-serif text-3xl font-bold text-stone-900">
+            {upcomingBookings.length}
           </p>
-          <p className="text-[10.5px] text-stone-500 mt-1.5">Siap disewa</p>
+          <button
+            type="button"
+            onClick={() => onNavigate('bookings')}
+            className="text-[11px] font-semibold text-[#9A7B43] inline-flex items-center gap-1 hover:underline cursor-pointer"
+          >
+            Lihat Jadwal Lock Date <ArrowRight className="w-3 h-3" />
+          </button>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-xs">
-          <div className="flex items-center justify-between gap-1 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500 truncate">
-              Maintenance
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs space-y-2 sm:col-span-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+              Paket Terlaris (Most Booked)
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0">
-              <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="w-9 h-9 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <Flame className="w-4 h-4" />
             </span>
           </div>
-          <p className="font-sans text-2xl sm:text-3xl font-bold text-amber-800 tabular-nums leading-none">
-            {maintCount}
-          </p>
-          <p className="text-[10.5px] text-stone-500 mt-1.5">Dry clean / payet</p>
+          {topPackage ? (
+            <>
+              <p className="font-serif text-2xl font-bold text-stone-900 truncate">
+                {topPackage.name}
+              </p>
+              <p className="text-xs text-stone-500">
+                Kode <strong className="text-[#3F5E4D]">{topPackage.code}</strong> •{' '}
+                {topPackage.category} •{' '}
+                <strong className="text-stone-800">{topPackage.timesBooked || 0}x dibooking</strong>
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-stone-400">Belum ada data paket.</p>
+          )}
         </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('finance')}
-          className="text-left bg-white hover:bg-[#FDFBFC] p-4 sm:p-5 rounded-2xl border border-stone-200/80 hover:border-[#E5C3CE] shadow-xs transition-colors cursor-pointer"
-        >
-          <div className="flex items-center justify-between gap-1 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500 truncate">
-              Omzet Sewa
-            </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
-              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </span>
-          </div>
-          <p className="font-sans text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums leading-none truncate">
-            Rp{totalRevenue.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[10.5px] text-stone-500 mt-1.5">
-            {totalRentals} kebaya disewa &bull; Lihat &rarr;
-          </p>
-        </button>
       </div>
 
-      {/* Dedicated Full-Width Large Card: Laporan Keuangan Bulanan (Pure Harga Katalog) */}
-      <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Monthly Financial Highlight (Pemasukan, Pengeluaran, Laba Bersih) */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-serif text-xl font-bold text-stone-900 flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-[#7A1C30]" />
-              <span>Laporan Keuangan Bulanan (Pure Katalog)</span>
-            </h3>
-            <p className="text-[11px] text-stone-500 mt-0.5">
-              Rekap sewa bulanan yang nominalnya otomatis ditarik dari harga Katalog Kebaya setelah deal di WA
+            <h2 className="font-serif text-2xl font-bold text-stone-900">
+              Ringkasan Keuangan ({monthlySummary.month})
+            </h2>
+            <p className="text-xs text-stone-500">
+              Total pemasukan termin (Booking Fee/DP/Pelunasan) dikurangi pengeluaran vendor &amp; crew.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('finance')}
-            className="px-4 py-2 rounded-full bg-[#FAF0F3] hover:bg-[#F3DCE3] text-[#7A1C30] border border-[#E5C3CE] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#EEF3EF] text-[#3F5E4D] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#CBD9CF]/60 transition-colors cursor-pointer"
           >
-            <span>Buka Laporan &amp; Catat Sewa</span>
+            <span>Buka Laporan Lengkap</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* 3 Prominent Finance Summary Strip inside the Big Card */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-800/80 block">
-              Total Omzet Sewa
-            </span>
-            <p className="font-sans text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums mt-1">
-              Rp{totalRevenue.toLocaleString('id-ID')}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700">
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Total Pemasukan</span>
+            </div>
+            <p className="font-serif text-2xl sm:text-3xl font-bold text-emerald-800">
+              Rp{monthlySummary.income.toLocaleString('id-ID')}
             </p>
-            <span className="text-[10.5px] text-emerald-800/75">
-              Pure dari harga katalog kebaya
-            </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FAF6F7] border border-rose-200/70">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#7A1C30]/80 block">
-              Total Kebaya Disewa
-            </span>
-            <p className="font-sans text-xl sm:text-2xl font-bold text-stone-900 tabular-nums mt-1">
-              {totalRentals} <span className="text-xs font-medium text-stone-500">transaksi</span>
+          <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-rose-700">
+              <TrendingDown className="w-3.5 h-3.5" />
+              <span>Total Pengeluaran</span>
+            </div>
+            <p className="font-serif text-2xl sm:text-3xl font-bold text-rose-800">
+              Rp{monthlySummary.expense.toLocaleString('id-ID')}
             </p>
-            <span className="text-[10.5px] text-stone-500">
-              Tercatat setelah deal via WA
-            </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500 block">
-              Paling Sering Disewa
-            </span>
-            <p className="font-sans text-xl sm:text-2xl font-bold text-[#7A1C30] tabular-nums mt-1 truncate">
-              {topKebaya ? topKebaya.label : '—'}
+          <div className="p-4 rounded-2xl bg-[#EEF3EF] border border-[#CBD9CF] space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#3F5E4D]">
+              <Wallet className="w-3.5 h-3.5" />
+              <span>Laba Bersih</span>
+            </div>
+            <p className="font-serif text-2xl sm:text-3xl font-bold text-[#3F5E4D]">
+              Rp{monthlySummary.netProfit.toLocaleString('id-ID')}
             </p>
-            <span className="text-[10.5px] text-stone-500">
-              {topKebaya ? `${topKebaya.count}x tercatat di laporan` : 'Belum ada transaksi'}
-            </span>
           </div>
         </div>
-
-        {/* Recent Catalog Rental Records Preview */}
-        {recentFinance.length > 0 && (
-          <div className="divide-y divide-stone-100 text-xs border-t border-stone-100 pt-1">
-            {recentFinance.map((item) => (
-              <div
-                key={item.id}
-                className="py-2.5 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 border bg-emerald-50 text-emerald-700 border-emerald-200">
-                    <ArrowDownLeft className="w-3.5 h-3.5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-bold text-stone-900 truncate">
-                      {item.itemCode ? `${item.itemCode} • ` : ''}
-                      {item.itemName}
-                    </p>
-                    <p className="text-[10.5px] text-stone-500 truncate">
-                      {item.renterName || item.partyName} &bull; {item.date}
-                      {item.extraDays > 0 ? ` • +${item.extraDays} hr` : ''}
-                    </p>
-                  </div>
-                </div>
-                <span className="font-sans font-bold text-xs sm:text-sm tabular-nums whitespace-nowrap flex-shrink-0 text-emerald-700">
-                  Rp{(item.amount || 0).toLocaleString('id-ID')}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
-      {/* 2-Column Overview: Info Web Publik + Preview Katalog */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Info Web Publik Aktif */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-stone-200/80 shadow-xs p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
-                Info Aktif di Web Publik
-              </h3>
-              <p className="text-[11px] text-stone-500">
-                Semua perubahan langsung tampil ke calon penyewa
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('settings')}
-              className="px-3 py-1.5 rounded-xl bg-[#FAF0F3] hover:bg-[#F3DCE3] text-[#7A1C30] border border-[#E5C3CE] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span>Edit Info</span>
-            </button>
+      {/* Upcoming Weddings & Internal Team Progress Monitor */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-serif text-2xl font-bold text-stone-900">
+              Monitoring Progres Proyek Aktif (Tim WO)
+            </h2>
+            <p className="text-xs text-stone-500">
+              Pantau kesiapan Checklist, Timeline, &amp; 6 Divisi One Stop Solution untuk acara terdekat.
+            </p>
           </div>
-
-          <div className="space-y-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-emerald-900">
-                <MessageCircle className="w-4 h-4 text-[#1FA855]" />
-                <span>2 Nomor WhatsApp Admin Aktif</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div className="bg-white p-2.5 rounded-xl border border-emerald-200/60">
-                  <span className="text-[10px] font-bold uppercase text-emerald-700 block">
-                    {cfg.admin1Name || 'Admin 1'}
-                  </span>
-                  <p className="font-mono font-bold text-stone-900">
-                    {cfg.whatsappDisplay || cfg.whatsappNumber}
-                  </p>
-                  <p className="text-[10.5px] text-stone-500 truncate">
-                    {cfg.admin1Role || 'Pemesanan & Cek Tanggal'}
-                  </p>
-                </div>
-                <div className="bg-white p-2.5 rounded-xl border border-emerald-200/60">
-                  <span className="text-[10px] font-bold uppercase text-emerald-700 block">
-                    {cfg.admin2Name || 'Admin 2'}
-                  </span>
-                  <p className="font-mono font-bold text-stone-900">
-                    {cfg.whatsappDisplay2 || cfg.whatsappNumber2}
-                  </p>
-                  <p className="text-[10.5px] text-stone-500 truncate">
-                    {cfg.admin2Role || 'Fitting & Jahit Custom'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-start gap-2.5">
-              <MapPin className="w-4 h-4 text-[#7A1C30] flex-shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                  Lokasi &amp; Sosial Media
-                </span>
-                <p className="font-semibold text-stone-800">{cfg.address}</p>
-                <p className="text-[11px] text-stone-500 mt-0.5">
-                  IG: {cfg.instagram} &bull; TikTok: {cfg.tiktok || '@sewa_kebayapadang'}
-                </p>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 text-[#7A1C30] flex-shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                  Fasilitas &amp; Syarat Aktif
-                </span>
-                <p className="font-semibold text-stone-800">
-                  {activeFacilities.length} fasilitas aktif &bull; {(cfg.terms || []).length} poin syarat sewa
-                </p>
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('bookings')}
+            className="text-xs font-semibold text-[#3F5E4D] hover:underline cursor-pointer"
+          >
+            Buka Semua Proyek
+          </button>
         </div>
 
-        {/* Koleksi Terbaru di Katalog */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-stone-200/80 shadow-xs p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
-                Koleksi Kebaya di Web Publik
-              </h3>
-              <p className="text-[11px] text-stone-500">
-                Tambah foto, ubah harga, atau atur status Ready/Maintenance
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('catalog-admin')}
-              className="px-3 py-1.5 rounded-xl bg-[#FAF0F3] hover:bg-[#F3DCE3] text-[#7A1C30] border border-[#E5C3CE] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>Kelola Katalog</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+        {upcomingBookings.length === 0 ? (
+          <p className="text-xs text-stone-400 py-6 text-center">
+            Belum ada acara terjadwal.
+          </p>
+        ) : (
+          <div className="divide-y divide-stone-100">
+            {upcomingBookings.slice(0, 4).map((b) => {
+              const divDone = ONE_STOP_DIVISIONS.filter((d) => Boolean(b.checklist?.[d.key])).length;
+              const divPct = Math.round((divDone / ONE_STOP_DIVISIONS.length) * 100);
+              const tasksList = b.tasks || [];
+              const taskPct = tasksList.length
+                ? Math.round((tasksList.filter((t) => t.done).length / tasksList.length) * 100)
+                : divPct;
+              const tlList = b.timeline || [];
+              const tlPct = tlList.length
+                ? Math.round((tlList.filter((t) => t.status === 'Selesai').length / tlList.length) * 100)
+                : divPct;
+              const readiness = Math.round((divPct + taskPct + tlPct) / 3);
 
-          <div className="divide-y divide-stone-100 text-xs">
-            {recentKebayas.map((k) => (
-              <div key={k.id} className="py-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={k.images?.[0] || k.image}
-                    alt={k.name}
-                    className="w-11 h-14 rounded-xl object-cover object-top border border-stone-200 flex-shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <span className="font-mono text-[10px] font-bold text-[#7A1C30] block">
-                      {k.code} &bull; LD {k.measurements?.bust || '-'} cm
-                    </span>
-                    <p className="font-bold text-stone-900 truncate">{k.name}</p>
-                    <p className="text-[11px] text-stone-500 tabular-nums">
-                      {k.rentalPrice > 0 ? `Rp${k.rentalPrice.toLocaleString('id-ID')}` : 'Tanya Admin (Belum diisi)'}
+              return (
+                <div
+                  key={b.id}
+                  className="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">
+                        {b.id}
+                      </span>
+                      <span className="font-semibold text-sm text-stone-900">
+                        {b.coupleName}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FAF8F3] border border-[#E6D7B9] text-[10.5px] font-semibold text-[#3F5E4D]">
+                        {b.packageCode}
+                      </span>
+                      <span className="text-[11px] text-stone-400">
+                        PO: {b.projectOfficer || 'Andhini'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-stone-500 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#9A7B43] flex-shrink-0" />
+                      <span className="truncate">{b.venue}</span>
+                      <span>•</span>
+                      <strong className="text-stone-700 whitespace-nowrap">
+                        {formatDateId(b.eventDate)}
+                      </strong>
                     </p>
                   </div>
-                </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0 ${
-                    k.status === 'Available'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-amber-50 text-amber-800 border-amber-200'
-                  }`}
-                >
-                  {k.status === 'Available' ? 'Ready' : k.status}
-                </span>
-              </div>
-            ))}
-          </div>
 
-          <div className="pt-2 border-t border-stone-100 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('catalog-admin')}
-              className="px-4 py-2 rounded-full btn-glass-primary text-xs font-semibold cursor-pointer"
-            >
-              + Kelola &amp; Tambah Kebaya
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('settings')}
-              className="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200/70 text-stone-700 text-xs font-semibold cursor-pointer"
-            >
-              Atur WA Admin 1 &amp; 2
-            </button>
+                  <div className="flex items-center gap-4 lg:w-72 flex-shrink-0">
+                    <div className="flex-1 space-y-1">
+                      <div className="flex justify-between text-[10.5px] font-bold">
+                        <span className="text-stone-500">Kesiapan Proyek</span>
+                        <span className="text-[#3F5E4D]">{readiness}%</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
+                        <div
+                          style={{ width: `${readiness}%` }}
+                          className="h-full rounded-full bg-[#3F5E4D] transition-all"
+                        />
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold flex-shrink-0 ${
+                        b.status === 'Lunas'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : b.status === 'DP'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'bg-blue-50 text-blue-800 border border-blue-200'
+                      }`}
+                    >
+                      {b.status}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

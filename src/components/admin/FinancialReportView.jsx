@@ -6,16 +6,29 @@ import {
   Trash2,
   Printer,
   X,
-  Shirt,
   TrendingUp,
-  Calendar,
+  TrendingDown,
   CheckCircle2,
-  AlertCircle
+  FileText,
+  Receipt
 } from 'lucide-react';
+
+const INCOME_CATEGORIES = ['Booking Fee', 'DP', 'Cicilan Termin', 'Pelunasan'];
+const EXPENSE_CATEGORIES = [
+  'Vendor Dekor & MUA',
+  'Vendor Wardrobe / Attire',
+  'Vendor Catering',
+  'Vendor Entertainment & MC',
+  'Vendor Dokumentasi',
+  'Fee Crew WO',
+  'Operasional Kantor'
+];
 
 function getTodayYmd() {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
 }
 
 function formatMonthLabel(ym) {
@@ -30,31 +43,43 @@ function formatMonthLabel(ym) {
 
 export function FinancialReportView({
   entries = [],
-  kebayas = [],
-  studioConfig,
-  initialKebayaId = null,
-  onClearInitialKebaya,
+  packages = [],
+  bookings = [],
+  woConfig,
+  initialBookingId = null,
+  onClearInitialBooking,
   onAddEntry,
-  onDeleteEntry,
-  onNavigateCatalog
+  onDeleteEntry
 }) {
+  const initialBooking = useMemo(
+    () => bookings.find((b) => b.id === initialBookingId) || null,
+    [bookings, initialBookingId]
+  );
+
+  const [activeSubTab, setActiveSubTab] = useState('cashflow'); // 'cashflow' | 'profitability'
   const [search, setSearch] = useState('');
   const [monthFilter, setMonthFilter] = useState('ALL');
-  const [isModalOpen, setIsModalOpen] = useState(Boolean(initialKebayaId));
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [isModalOpen, setIsModalOpen] = useState(Boolean(initialBookingId));
+  const [invoiceBooking, setInvoiceBooking] = useState(null);
 
-  // Pure catalog-driven rental record form
-  const [selectedKebayaId, setSelectedKebayaId] = useState(initialKebayaId || '');
+  // Modal Form State
+  const [txType, setTxType] = useState('income');
   const [date, setDate] = useState(() => getTodayYmd());
-  const [renterName, setRenterName] = useState('');
-  const [extraDays, setExtraDays] = useState(0);
+  const [selectedBookingId, setSelectedBookingId] = useState(initialBooking?.id || '');
+  const [selectedPackageId, setSelectedPackageId] = useState(
+    initialBooking?.packageId || packages[0]?.id || ''
+  );
+  const [coupleName, setCoupleName] = useState(initialBooking?.coupleName || '');
+  const [eventDate, setEventDate] = useState(initialBooking?.eventDate || '');
+  const [category, setCategory] = useState('DP');
+  const [addonAmount, setAddonAmount] = useState(0);
+  const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
-
-  const standardDays = Math.max(1, studioConfig?.rentalDurationDays || 3);
-  const defaultExtraRate = studioConfig?.extraDayPrice || 50000;
 
   const closeModal = () => {
     setIsModalOpen(false);
-    if (onClearInitialKebaya) onClearInitialKebaya();
+    if (onClearInitialBooking) onClearInitialBooking();
   };
 
   const availableMonths = useMemo(() => {
@@ -68,352 +93,427 @@ export function FinancialReportView({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return entries.filter((e) => {
+      const normalizedType = e.type === 'expense' ? 'expense' : 'income';
+      if (typeFilter !== 'ALL' && normalizedType !== typeFilter) return false;
       if (monthFilter !== 'ALL' && !(e.date || '').startsWith(monthFilter)) return false;
       if (!q) return true;
       return (
-        (e.itemName || '').toLowerCase().includes(q) ||
-        (e.itemCode || '').toLowerCase().includes(q) ||
-        (e.renterName || e.partyName || '').toLowerCase().includes(q) ||
+        (e.coupleName || '').toLowerCase().includes(q) ||
+        (e.packageName || '').toLowerCase().includes(q) ||
+        (e.packageCode || '').toLowerCase().includes(q) ||
         (e.category || '').toLowerCase().includes(q) ||
         (e.note || '').toLowerCase().includes(q)
       );
     });
-  }, [entries, monthFilter, search]);
+  }, [entries, search, monthFilter, typeFilter]);
 
-  const totalRevenue = filtered.reduce((sum, e) => sum + (e.amount || 0), 0);
-  const totalRentals = filtered.length;
-  const averagePerRental = totalRentals > 0 ? Math.round(totalRevenue / totalRentals) : 0;
-
-  // Per-kebaya revenue summary for selected period
-  const perKebayaSummary = useMemo(() => {
-    const map = new Map();
-    filtered.forEach((e) => {
-      const key = e.itemCode || e.kebayaId || e.itemName;
-      const existing = map.get(key) || {
-        code: e.itemCode || '-',
-        name: e.itemName,
-        count: 0,
-        total: 0
-      };
-      existing.count += 1;
-      existing.total += e.amount || 0;
-      map.set(key, existing);
-    });
-    return Array.from(map.values()).sort((a, b) => b.total - a.total);
+  const summary = useMemo(() => {
+    const income = filtered
+      .filter((e) => e.type !== 'expense')
+      .reduce((s, e) => s + Number(e.amount || 0), 0);
+    const expense = filtered
+      .filter((e) => e.type === 'expense')
+      .reduce((s, e) => s + Number(e.amount || 0), 0);
+    return {
+      income,
+      expense,
+      netProfit: income - expense
+    };
   }, [filtered]);
 
-  const selectedKebaya = kebayas.find((k) => k.id === selectedKebayaId) || null;
-  const basePrice = selectedKebaya ? Number(selectedKebaya.rentalPrice || 0) : 0;
-  const extraRate = selectedKebaya?.additionalDayPrice || defaultExtraRate;
-  const extraFee = Math.max(0, extraDays) * extraRate;
-  const computedTotal = basePrice + extraFee;
+  // Rekap Kontrak, Sisa Tagihan & Margin Laba Bersih per Pengantin
+  const eventProfitability = useMemo(() => {
+    return [...bookings]
+      .sort((a, b) => (b.eventDate || '').localeCompare(a.eventDate || ''))
+      .map((b) => {
+        const related = entries.filter(
+          (e) =>
+            e.bookingId === b.id ||
+            (e.coupleName || '').toLowerCase() === (b.coupleName || '').toLowerCase()
+        );
+        const incomeList = related.filter((e) => e.type !== 'expense');
+        const expenseList = related.filter((e) => e.type === 'expense');
+        const totalPaid = incomeList.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const totalExpense = expenseList.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const totalContract = Number(b.totalContract || totalPaid || 0);
+        const remaining = Math.max(0, totalContract - totalPaid);
+        const netMargin = totalPaid - totalExpense;
 
-  const openModal = (presetId = '') => {
-    const fallbackId = presetId || kebayas[0]?.id || '';
-    setSelectedKebayaId(fallbackId);
+        return {
+          booking: b,
+          incomeList,
+          expenseList,
+          totalContract,
+          totalPaid,
+          remaining,
+          totalExpense,
+          netMargin
+        };
+      });
+  }, [bookings, entries]);
+
+  const openModalWithType = (type) => {
+    setTxType(type);
+    setCategory(type === 'income' ? 'DP' : EXPENSE_CATEGORIES[0]);
     setDate(getTodayYmd());
-    setRenterName('');
-    setExtraDays(0);
+    setSelectedBookingId('');
+    setCoupleName('');
+    setEventDate('');
+    setAddonAmount(0);
+    setAmount('');
     setNote('');
     setIsModalOpen(true);
   };
 
+  const handleSelectBookingInForm = (bookingId) => {
+    setSelectedBookingId(bookingId);
+    const found = bookings.find((b) => b.id === bookingId);
+    if (found) {
+      setCoupleName(found.coupleName || '');
+      setEventDate(found.eventDate || '');
+      if (found.packageId) setSelectedPackageId(found.packageId);
+    }
+  };
+
+  const selectedPkg = packages.find((p) => p.id === selectedPackageId);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!selectedKebaya || basePrice <= 0) return;
+    const numericAmount = Number(amount || 0);
+    if (numericAmount <= 0) return;
 
-    onAddEntry({
-      id: `SEWA-${Date.now().toString().slice(-5)}`,
-      date,
-      kebayaId: selectedKebaya.id,
-      itemCode: selectedKebaya.code || selectedKebaya.id,
-      itemName: selectedKebaya.name,
-      category: selectedKebaya.category || 'Sewa Busana',
-      renterName: renterName.trim() || 'Pelanggan WA',
-      basePrice,
-      extraDays: Math.max(0, extraDays),
-      extraFee,
-      amount: computedTotal,
-      note:
-        note.trim() ||
-        (extraDays > 0
-          ? `Paket ${standardDays} hari + ${extraDays} hari tambahan`
-          : `Paket standar ${standardDays} hari`)
-    });
+    const payload =
+      txType === 'income'
+        ? {
+            id: `FIN-${Date.now().toString().slice(-4)}`,
+            type: 'income',
+            date,
+            bookingId: selectedBookingId || '',
+            packageId: selectedPkg?.id || '',
+            packageCode: selectedPkg?.code || 'CUSTOM',
+            packageName: selectedPkg?.name || 'Paket Custom WO',
+            coupleName: coupleName.trim() || 'Klien WO',
+            eventDate,
+            category,
+            basePrice: Number(selectedPkg?.basePrice || 0),
+            addonAmount: Number(addonAmount || 0),
+            amount: numericAmount,
+            note: note.trim()
+          }
+        : {
+            id: `FIN-${Date.now().toString().slice(-4)}`,
+            type: 'expense',
+            date,
+            bookingId: selectedBookingId || '',
+            packageId: '',
+            packageCode: 'OUT',
+            packageName: category,
+            coupleName: coupleName.trim() || 'Umum / Kantor',
+            eventDate,
+            category,
+            amount: numericAmount,
+            note: note.trim()
+          };
 
+    onAddEntry(payload);
     closeModal();
   };
 
   return (
-    <div className="p-4 sm:p-8 space-y-5 sm:space-y-6 max-w-6xl">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-            Laporan Keuangan Bulanan
-          </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Rekap sewa bulanan yang nominalnya ditarik otomatis dari harga Katalog Kebaya setelah deal di WhatsApp.
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A7B43]">
+            Arus Kas, Margin per Acara &amp; Invoice
+          </span>
+          <h1 className="font-serif text-3xl font-bold text-stone-900 mt-0.5">
+            Laporan Keuangan WO
+          </h1>
+          <p className="text-xs text-stone-500 mt-1">
+            Pantau pemasukan termin, pengeluaran vendor/crew, sisa tagihan, laba bersih per pasangan, &amp; cetak kwitansi resmi.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 no-print">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => openModal('')}
-            className="px-4 py-2.5 rounded-full bg-[#FAF0F3] hover:bg-[#F3DCE3] text-[#7A1C30] border border-[#E5C3CE] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            onClick={() => openModalWithType('income')}
+            className="btn-glass-primary px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Catat Kebaya Disewa</span>
+            <Plus className="w-4 h-4" />
+            <span>Catat Pemasukan</span>
           </button>
-
           <button
             type="button"
-            onClick={() => window.print()}
-            className="px-4 py-2.5 rounded-full bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            onClick={() => openModalWithType('expense')}
+            className="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Cetak</span>
+            <Plus className="w-4 h-4" />
+            <span>Catat Pengeluaran</span>
           </button>
+          {activeSubTab === 'cashflow' && !invoiceBooking && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="btn-glass px-3.5 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-4 h-4 text-[#3F5E4D]" />
+              <span>Cetak</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Pure Catalog Logic Info Banner */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF6F7] border border-[#ECD9DF] flex items-start gap-2.5 text-xs text-stone-600 no-print">
-        <CheckCircle2 className="w-4 h-4 text-[#7A1C30] flex-shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          <strong className="text-stone-900">Pure Harga Katalog:</strong> Klik pengunjung ke WhatsApp tidak langsung masuk laporan (karena belum tentu deal). Begitu penyewa deal &amp; bayar via WA, cukup klik <strong>Catat Kebaya Disewa</strong> (atau tombol <strong>Catat Sewa</strong> di kartu katalog) — harga langsung tertarik otomatis dari katalog!
-        </p>
+      {/* Sub-Tabs */}
+      <div className="flex items-center gap-2 border-b border-stone-200/80 pb-3 no-print">
+        <button
+          type="button"
+          onClick={() => setActiveSubTab('cashflow')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer ${
+            activeSubTab === 'cashflow'
+              ? 'bg-[#3F5E4D] text-white shadow-xs'
+              : 'bg-white border border-stone-200 text-stone-600 hover:border-[#3F5E4D]'
+          }`}
+        >
+          <Wallet className="w-3.5 h-3.5" />
+          <span>Arus Kas Bulanan ({entries.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveSubTab('profitability')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer ${
+            activeSubTab === 'profitability'
+              ? 'bg-[#3F5E4D] text-white shadow-xs'
+              : 'bg-white border border-stone-200 text-stone-600 hover:border-[#3F5E4D]'
+          }`}
+        >
+          <Receipt className="w-3.5 h-3.5" />
+          <span>Margin &amp; Invoice per Pengantin ({bookings.length})</span>
+        </button>
       </div>
 
-      {/* 3 Crisp KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200/80 shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500">
-              Total Omzet Sewa
-            </span>
-            <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <Wallet className="w-4 h-4" />
-            </span>
-          </div>
-          <p className="font-sans text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums leading-none">
-            Rp{totalRevenue.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[11px] text-stone-500 mt-2">
-            Periode: {formatMonthLabel(monthFilter)}
-          </p>
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#ECD9DF] shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500">
-              Total Kebaya Disewa
-            </span>
-            <span className="w-8 h-8 rounded-xl bg-rose-50 text-[#7A1C30] flex items-center justify-center">
-              <Shirt className="w-4 h-4" />
-            </span>
-          </div>
-          <p className="font-sans text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums leading-none">
-            {totalRentals} <span className="text-sm font-medium text-stone-500">transaksi</span>
-          </p>
-          <p className="text-[11px] text-stone-500 mt-2">
-            Dari {perKebayaSummary.length} koleksi berbeda
-          </p>
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-stone-500">
-              Rata-Rata per Sewa
-            </span>
-            <span className="w-8 h-8 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </span>
-          </div>
-          <p className="font-sans text-2xl sm:text-3xl font-bold text-[#7A1C30] tabular-nums leading-none">
-            Rp{averagePerRental.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[11px] text-stone-500 mt-2">
-            Berdasarkan harga katalog + tambah hari
-          </p>
-        </div>
-      </div>
-
-      {/* Compact Per-Kebaya Breakdown Strip */}
-      {perKebayaSummary.length > 0 && (
-        <div className="bg-white rounded-2xl border border-stone-200/80 shadow-xs p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-serif text-base sm:text-lg font-bold text-stone-900">
-              Rekap Pendapatan per Koleksi ({formatMonthLabel(monthFilter)})
-            </h3>
-            <span className="text-[11px] text-stone-400">Urut tertinggi</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {perKebayaSummary.map((item) => (
-              <div
-                key={item.code + item.name}
-                className="p-3 rounded-xl bg-[#FAF8F7] border border-stone-200/70 space-y-1"
-              >
-                <div className="flex items-center justify-between text-[10.5px]">
-                  <span className="font-mono font-bold text-[#7A1C30]">{item.code}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-stone-200 text-stone-600 font-semibold">
-                    {item.count}x sewa
-                  </span>
-                </div>
-                <p className="text-xs font-semibold text-stone-800 line-clamp-1">{item.name}</p>
-                <p className="font-sans text-sm font-bold text-emerald-700 tabular-nums">
-                  Rp{item.total.toLocaleString('id-ID')}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Filter Bar */}
-      <div className="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center gap-3 text-xs no-print">
-        <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari kode/nama kebaya, nama penyewa, atau catatan..."
-            className="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-200 outline-hidden focus:border-[#7A1C30]"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Calendar className="w-3.5 h-3.5 text-stone-400 flex-shrink-0" />
-          <select
-            value={monthFilter}
-            onChange={(e) => setMonthFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-stone-700 font-medium outline-hidden focus:border-[#7A1C30] cursor-pointer"
-          >
-            <option value="ALL">Semua Bulan</option>
-            {availableMonths.map((ym) => (
-              <option key={ym} value={ym}>
-                {formatMonthLabel(ym)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Records List: Mobile Cards + Desktop Table */}
-      <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs overflow-hidden">
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
-            <p className="font-serif text-lg font-bold text-stone-700">
-              Belum ada catatan sewa di periode ini
-            </p>
-            <p className="text-xs text-stone-500">
-              Klik <strong>Catat Kebaya Disewa</strong> untuk menambahkan kebaya yang sudah deal via WA.
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Mobile Cards */}
-            <div className="divide-y divide-stone-100 md:hidden">
-              {filtered.map((item) => (
-                <div key={item.id} className="p-4 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[10.5px]">
-                        <span className="font-mono font-bold text-[#7A1C30] bg-[#FAF0F3] px-2 py-0.5 rounded-full">
-                          {item.itemCode}
-                        </span>
-                        <span className="text-stone-400">{item.date}</span>
-                      </div>
-                      <p className="font-bold text-sm text-stone-900 mt-1">{item.itemName}</p>
-                      <p className="text-[11px] text-stone-500">
-                        Penyewa: <strong className="text-stone-700">{item.renterName || item.partyName}</strong>
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteEntry(item.id)}
-                      aria-label="Hapus catatan"
-                      className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer no-print"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
-                    <span className="text-[11px] text-stone-500 truncate pr-2">
-                      {item.extraDays > 0
-                        ? `Katalog Rp${(item.basePrice || 0).toLocaleString('id-ID')} + ${item.extraDays} hr`
-                        : item.note || `Paket ${standardDays} hari`}
-                    </span>
-                    <span className="font-sans font-bold text-sm text-emerald-700 tabular-nums whitespace-nowrap">
-                      Rp{(item.amount || 0).toLocaleString('id-ID')}
-                    </span>
-                  </div>
-                </div>
-              ))}
+      {/* SUBTAB 1: CASHFLOW */}
+      {activeSubTab === 'cashflow' && (
+        <>
+          <div className="bg-white rounded-3xl p-4 border border-stone-200/80 flex flex-col md:flex-row gap-3 items-stretch md:items-center no-print">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari pasangan, paket, kategori vendor, atau catatan..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs focus:outline-none focus:border-[#3F5E4D]"
+              />
             </div>
 
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead className="bg-[#FAF6F7] border-b border-[#ECD9DF] text-[10.5px] uppercase tracking-wider text-stone-500">
+            <select
+              value={monthFilter}
+              onChange={(e) => setMonthFilter(e.target.value)}
+              className="px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-700"
+            >
+              <option value="ALL">Semua Bulan</option>
+              {availableMonths.map((m) => (
+                <option key={m} value={m}>
+                  {formatMonthLabel(m)}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-700"
+            >
+              <option value="ALL">Semua Tipe</option>
+              <option value="income">Pemasukan Saja</option>
+              <option value="expense">Pengeluaran Saja</option>
+            </select>
+          </div>
+
+          <div id={invoiceBooking ? undefined : 'printable-invoice'} className="space-y-5">
+            <div className="hidden print:block pb-4 border-b border-stone-300">
+              <h2 className="font-serif text-2xl font-bold">
+                Laporan Keuangan — {woConfig?.name}
+              </h2>
+              <p className="text-xs text-stone-500">
+                Periode: {formatMonthLabel(monthFilter)}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white rounded-3xl p-5 border border-emerald-200/80 shadow-2xs space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700">
+                  <TrendingUp className="w-4 h-4" />
+                  <span>Total Pemasukan</span>
+                </div>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-emerald-800">
+                  Rp{summary.income.toLocaleString('id-ID')}
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl p-5 border border-rose-200/80 shadow-2xs space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-rose-700">
+                  <TrendingDown className="w-4 h-4" />
+                  <span>Total Pengeluaran</span>
+                </div>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-rose-800">
+                  Rp{summary.expense.toLocaleString('id-ID')}
+                </p>
+              </div>
+
+              <div className="bg-[#EEF3EF] rounded-3xl p-5 border border-[#CBD9CF] shadow-2xs space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#3F5E4D]">
+                  <Wallet className="w-4 h-4" />
+                  <span>Laba Bersih ({formatMonthLabel(monthFilter)})</span>
+                </div>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#3F5E4D]">
+                  Rp{summary.netProfit.toLocaleString('id-ID')}
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-2xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-stone-50 border-b border-stone-200/80 text-[10.5px] uppercase tracking-wider text-stone-500">
+                    <tr>
+                      <th className="px-4 py-3">Tanggal</th>
+                      <th className="px-4 py-3">Tipe &amp; Kategori</th>
+                      <th className="px-4 py-3">Pasangan / Event</th>
+                      <th className="px-4 py-3">Keterangan</th>
+                      <th className="px-4 py-3 text-right">Nominal</th>
+                      <th className="px-4 py-3 text-right no-print">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {filtered.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-10 text-center text-stone-400">
+                          Belum ada catatan transaksi pada filter ini.
+                        </td>
+                      </tr>
+                    ) : (
+                      filtered.map((e) => {
+                        const isExpense = e.type === 'expense';
+                        return (
+                          <tr key={e.id} className="hover:bg-stone-50/70">
+                            <td className="px-4 py-3.5 whitespace-nowrap font-medium text-stone-600">
+                              {e.date}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${
+                                  isExpense
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                }`}
+                              >
+                                {isExpense ? 'Keluar' : 'Masuk'} • {e.category}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <p className="font-bold text-stone-900">{e.coupleName}</p>
+                              <p className="text-[11px] text-stone-500">
+                                {e.packageCode ? `${e.packageCode} — ` : ''}
+                                {e.packageName}
+                              </p>
+                            </td>
+                            <td className="px-4 py-3.5 text-stone-600 max-w-xs">
+                              <p className="line-clamp-2">{e.note || '-'}</p>
+                            </td>
+                            <td
+                              className={`px-4 py-3.5 text-right font-bold whitespace-nowrap ${
+                                isExpense ? 'text-rose-700' : 'text-emerald-700'
+                              }`}
+                            >
+                              {isExpense ? '-' : '+'}Rp
+                              {Number(e.amount || 0).toLocaleString('id-ID')}
+                            </td>
+                            <td className="px-4 py-3.5 text-right no-print">
+                              <button
+                                type="button"
+                                onClick={() => onDeleteEntry(e.id)}
+                                className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                title="Hapus transaksi"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* SUBTAB 2: PER-EVENT PROFITABILITY & INVOICE */}
+      {activeSubTab === 'profitability' && (
+        <div className="space-y-4 no-print">
+          <div className="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-2xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-stone-50 border-b border-stone-200/80 text-[10.5px] uppercase tracking-wider text-stone-500">
                   <tr>
-                    <th className="py-3.5 px-4 text-center font-bold">Tanggal</th>
-                    <th className="py-3.5 px-4 text-center font-bold">Koleksi Kebaya</th>
-                    <th className="py-3.5 px-4 text-center font-bold">Penyewa</th>
-                    <th className="py-3.5 px-4 text-center font-bold">Harga Katalog</th>
-                    <th className="py-3.5 px-4 text-center font-bold">Tambahan</th>
-                    <th className="py-3.5 px-4 text-center font-bold">Total Sewa</th>
-                    <th className="py-3.5 px-4 text-center font-bold no-print">Aksi</th>
+                    <th className="px-4 py-3">Pasangan &amp; Acara</th>
+                    <th className="px-4 py-3 text-right">Kontrak</th>
+                    <th className="px-4 py-3 text-right">Sudah Masuk</th>
+                    <th className="px-4 py-3 text-right">Sisa Tagihan</th>
+                    <th className="px-4 py-3 text-right">Biaya Vendor/Crew</th>
+                    <th className="px-4 py-3 text-right">Laba Bersih</th>
+                    <th className="px-4 py-3 text-right">Invoice</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FDFBFC] transition-colors">
-                      <td className="py-3.5 px-4 text-center text-stone-600 whitespace-nowrap tabular-nums">
-                        {item.date}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-[10.5px] text-[#7A1C30] bg-[#FAF0F3] px-2 py-0.5 rounded-full flex-shrink-0">
-                            {item.itemCode}
+                  {eventProfitability.map((row) => (
+                    <tr key={row.booking.id} className="hover:bg-stone-50/70">
+                      <td className="px-4 py-3.5">
+                        <p className="font-bold text-stone-900">
+                          {row.booking.coupleName}{' '}
+                          <span className="font-mono text-[10px] text-stone-400">
+                            ({row.booking.id})
                           </span>
-                          <div className="min-w-0">
-                            <p className="font-bold text-stone-900 truncate max-w-[230px]">
-                              {item.itemName}
-                            </p>
-                            {item.note && (
-                              <p className="text-[10.5px] text-stone-400 truncate max-w-[230px]">
-                                {item.note}
-                              </p>
-                            )}
-                          </div>
-                        </div>
+                        </p>
+                        <p className="text-[11px] text-stone-500">
+                          {row.booking.eventDate} • {row.booking.packageCode}
+                        </p>
                       </td>
-                      <td className="py-3.5 px-4 text-center font-medium text-stone-700">
-                        {item.renterName || item.partyName}
+                      <td className="px-4 py-3.5 text-right font-semibold text-stone-700 whitespace-nowrap">
+                        Rp{row.totalContract.toLocaleString('id-ID')}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-sans text-stone-700 tabular-nums whitespace-nowrap">
-                        Rp{(item.basePrice ?? item.amount ?? 0).toLocaleString('id-ID')}
+                      <td className="px-4 py-3.5 text-right font-bold text-emerald-700 whitespace-nowrap">
+                        Rp{row.totalPaid.toLocaleString('id-ID')}
                       </td>
-                      <td className="py-3.5 px-4 text-center text-stone-500 tabular-nums whitespace-nowrap">
-                        {item.extraDays > 0
-                          ? `+${item.extraDays} hr (Rp${(item.extraFee || 0).toLocaleString('id-ID')})`
-                          : '—'}
+                      <td className="px-4 py-3.5 text-right font-bold text-[#9A7B43] whitespace-nowrap">
+                        {row.remaining === 0
+                          ? 'Lunas ✓'
+                          : `Rp${row.remaining.toLocaleString('id-ID')}`}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-sans font-bold text-emerald-700 tabular-nums whitespace-nowrap">
-                        Rp{(item.amount || 0).toLocaleString('id-ID')}
+                      <td className="px-4 py-3.5 text-right font-semibold text-rose-700 whitespace-nowrap">
+                        Rp{row.totalExpense.toLocaleString('id-ID')}
                       </td>
-                      <td className="py-3.5 px-4 text-center no-print">
+                      <td
+                        className={`px-4 py-3.5 text-right font-bold whitespace-nowrap ${
+                          row.netMargin >= 0 ? 'text-[#3F5E4D]' : 'text-rose-700'
+                        }`}
+                      >
+                        Rp{row.netMargin.toLocaleString('id-ID')}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
                         <button
                           type="button"
-                          onClick={() => onDeleteEntry(item.id)}
-                          title="Hapus catatan sewa"
-                          className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          onClick={() => setInvoiceBooking(row)}
+                          className="px-3 py-1.5 rounded-xl bg-[#EEF3EF] hover:bg-[#CBD9CF]/70 text-[#3F5E4D] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Kwitansi</span>
                         </button>
                       </td>
                     </tr>
@@ -421,194 +521,377 @@ export function FinancialReportView({
                 </tbody>
               </table>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
 
-      {/* Modal: Catat Kebaya Disewa (100% Pure Harga Katalog) */}
-      {isModalOpen && (
+      {/* MODAL INVOICE / KWITANSI RESMI SIAP CETAK */}
+      {invoiceBooking && (
         <div
-          onClick={() => setIsModalOpen(false)}
-          className="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn"
+          onClick={() => setInvoiceBooking(null)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#ECD9DF]"
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-[#E6D7B9]"
           >
-            <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-              <div>
-                <h3 className="font-serif text-xl font-bold text-stone-900">
-                  Catat Kebaya Disewa
-                </h3>
-                <p className="text-[11px] text-stone-500">
-                  Harga ditarik otomatis dari Katalog Kebaya
-                </p>
+            <div className="px-6 py-4 bg-[#EEF3EF] border-b border-[#CBD9CF] flex items-center justify-between no-print">
+              <h2 className="font-serif text-xl font-bold text-[#1F2421]">
+                Kwitansi &amp; Rekap Termin — {invoiceBooking.booking.coupleName}
+              </h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn-glass-primary px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Cetak / PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInvoiceBooking(null)}
+                  className="p-1.5 rounded-full hover:bg-white/70 text-[#3F5E4D] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
+            </div>
+
+            <div id="printable-invoice" className="p-6 sm:p-8 space-y-6 text-xs text-stone-800">
+              {/* Brand Letterhead */}
+              <div className="flex items-center justify-between gap-4 pb-4 border-b-2 border-[#3F5E4D]/25">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={woConfig?.logoUrl || '/images/logo-pesona-wedding.png'}
+                    alt={woConfig?.name}
+                    className="w-14 h-14 rounded-full bg-black object-cover"
+                  />
+                  <div>
+                    <h3 className="font-serif text-2xl font-bold text-[#1F2421]">
+                      {woConfig?.name}
+                    </h3>
+                    <p className="text-[11px] text-[#9A7B43] font-semibold">
+                      {woConfig?.tagline}
+                    </p>
+                    <p className="text-[10.5px] text-stone-500 mt-0.5">
+                      {woConfig?.address} • WA: {woConfig?.whatsappDisplay}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400">
+                    INVOICE / KWITANSI
+                  </p>
+                  <p className="font-mono text-sm font-bold text-[#3F5E4D]">
+                    {invoiceBooking.booking.id}
+                  </p>
+                  <p className="text-[10.5px] text-stone-500">Status: {invoiceBooking.booking.status}</p>
+                </div>
+              </div>
+
+              {/* Client Info */}
+              <div className="grid grid-cols-2 gap-4 bg-[#FAF8F3] p-4 rounded-2xl border border-[#E6D7B9]/80">
+                <div>
+                  <p className="text-[10px] font-bold uppercase text-stone-400">Ditujukan Kepada</p>
+                  <p className="font-serif text-lg font-bold text-[#1F2421]">
+                    {invoiceBooking.booking.coupleName}
+                  </p>
+                  <p className="text-[11px] text-stone-600">{invoiceBooking.booking.venue}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold uppercase text-stone-400">Detail Paket &amp; Acara</p>
+                  <p className="font-bold text-[#3F5E4D]">{invoiceBooking.booking.packageName}</p>
+                  <p className="text-[11px] text-stone-600">
+                    Tanggal Acara: <strong>{invoiceBooking.booking.eventDate}</strong>
+                  </p>
+                </div>
+              </div>
+
+              {/* Termin History Table */}
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                  Rincian Pembayaran Termin Diterima
+                </p>
+                <table className="w-full text-left border border-stone-200 rounded-xl overflow-hidden">
+                  <thead className="bg-stone-50 text-[10.5px] uppercase text-stone-500 border-b border-stone-200">
+                    <tr>
+                      <th className="px-3 py-2">Tanggal</th>
+                      <th className="px-3 py-2">Termin</th>
+                      <th className="px-3 py-2">Keterangan</th>
+                      <th className="px-3 py-2 text-right">Nominal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {invoiceBooking.incomeList.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-4 text-center text-stone-400">
+                          Belum ada pembayaran termin tercatat.
+                        </td>
+                      </tr>
+                    ) : (
+                      invoiceBooking.incomeList.map((inc) => (
+                        <tr key={inc.id}>
+                          <td className="px-3 py-2">{inc.date}</td>
+                          <td className="px-3 py-2 font-semibold">{inc.category}</td>
+                          <td className="px-3 py-2 text-stone-600">{inc.note || '-'}</td>
+                          <td className="px-3 py-2 text-right font-bold text-emerald-700">
+                            Rp{Number(inc.amount || 0).toLocaleString('id-ID')}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Totals */}
+              <div className="border-t border-stone-200 pt-4 space-y-1.5 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-stone-500">Total Nilai Kontrak Paket</span>
+                  <span className="font-bold">
+                    Rp{invoiceBooking.totalContract.toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-stone-500">Total Pembayaran Masuk</span>
+                  <span className="font-bold text-emerald-700">
+                    Rp{invoiceBooking.totalPaid.toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-stone-200 text-base">
+                  <span className="font-bold text-[#1F2421]">Sisa Pelunasan</span>
+                  <span className="font-serif text-2xl font-bold text-[#3F5E4D]">
+                    {invoiceBooking.remaining === 0
+                      ? 'LUNAS'
+                      : `Rp${invoiceBooking.remaining.toLocaleString('id-ID')}`}
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-[10.5px] text-stone-400 pt-3 border-t border-stone-100 text-center">
+                Dokumen ini diterbitkan secara resmi oleh {woConfig?.name} • Simpan kode{' '}
+                <strong>{invoiceBooking.booking.id}</strong> untuk cek progres persiapan di website kami.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Input Transaksi */}
+      {isModalOpen && (
+        <div
+          onClick={closeModal}
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 no-print"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#E6D7B9]"
+          >
+            <div className="px-6 py-4 bg-[#EEF3EF] border-b border-[#CBD9CF] flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-[#1F2421]">
+                {txType === 'income'
+                  ? 'Catat Pemasukan Paket WO'
+                  : 'Catat Pengeluaran Vendor / Crew'}
+              </h2>
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 cursor-pointer"
+                onClick={closeModal}
+                className="p-1.5 rounded-full hover:bg-white/70 text-[#3F5E4D] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
-              {/* Select Kebaya from Catalog */}
-              <div>
-                <label className="font-semibold text-stone-700 block mb-1.5">
-                  Pilih Kebaya dari Katalog *
+            <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTxType('income');
+                    setCategory('DP');
+                  }}
+                  className={`py-2 rounded-xl border font-bold cursor-pointer ${
+                    txType === 'income'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-stone-50 text-stone-600 border-stone-200'
+                  }`}
+                >
+                  Pemasukan (Termin)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTxType('expense');
+                    setCategory(EXPENSE_CATEGORIES[0]);
+                  }}
+                  className={`py-2 rounded-xl border font-bold cursor-pointer ${
+                    txType === 'expense'
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-stone-50 text-stone-600 border-stone-200'
+                  }`}
+                >
+                  Pengeluaran (Vendor/Crew)
+                </button>
+              </div>
+
+              {/* Link directly to a Client Booking */}
+              <div className="space-y-1">
+                <label className="font-semibold text-stone-700 block">
+                  Tautkan ke Jadwal Pasangan (Agar Sisa Tagihan &amp; Laba Otomatis Terhitung)
                 </label>
                 <select
-                  required
-                  value={selectedKebayaId}
-                  onChange={(e) => setSelectedKebayaId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white focus:border-[#7A1C30] outline-hidden"
+                  value={selectedBookingId}
+                  onChange={(e) => handleSelectBookingInForm(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
                 >
-                  <option value="">-- Pilih koleksi kebaya --</option>
-                  {kebayas.map((k) => (
-                    <option key={k.id} value={k.id}>
-                      [{k.code || k.id}] {k.name} —{' '}
-                      {(k.rentalPrice || 0) > 0
-                        ? `Rp${k.rentalPrice.toLocaleString('id-ID')}`
-                        : 'Harga belum diatur'}
+                  <option value="">-- Umum / Input Manual --</option>
+                  {bookings.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.id} — {b.coupleName} ({b.eventDate})
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Auto-pulled Catalog Price Box (Read-only Pure) */}
-              {selectedKebaya && (
-                basePrice > 0 ? (
-                  <div className="p-3.5 rounded-2xl bg-[#FAF6F7] border border-[#ECD9DF] space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-stone-600">
-                        Harga Katalog (Paket {standardDays} hari)
-                      </span>
-                      <strong className="font-sans text-sm font-bold text-stone-900 tabular-nums">
-                        Rp{basePrice.toLocaleString('id-ID')}
-                      </strong>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-rose-200/50">
-                      <div>
-                        <span className="text-[11px] font-semibold text-stone-700 block">
-                          Tambahan Hari (Opsional)
-                        </span>
-                        <span className="text-[10px] text-stone-400">
-                          +Rp{extraRate.toLocaleString('id-ID')} / hari
-                        </span>
-                      </div>
-                      <div className="inline-flex items-center gap-2 bg-white rounded-full border border-stone-200 px-2 py-1">
-                        <button
-                          type="button"
-                          onClick={() => setExtraDays((d) => Math.max(0, d - 1))}
-                          className="w-6 h-6 rounded-full hover:bg-stone-100 font-bold text-stone-700 cursor-pointer"
-                        >
-                          -
-                        </button>
-                        <span className="font-sans font-bold text-stone-900 w-5 text-center tabular-nums">
-                          {extraDays}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setExtraDays((d) => d + 1)}
-                          className="w-6 h-6 rounded-full hover:bg-stone-100 font-bold text-stone-700 cursor-pointer"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-rose-200/70">
-                      <span className="text-xs font-bold text-[#7A1C30]">
-                        Total Masuk Laporan
-                      </span>
-                      <strong className="font-sans text-base font-bold text-emerald-700 tabular-nums">
-                        Rp{computedTotal.toLocaleString('id-ID')}
-                      </strong>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-2 text-amber-900">
-                    <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <div className="space-y-1.5">
-                      <p className="font-semibold">Harga kebaya ini belum diatur di Katalog.</p>
-                      <p className="text-[11px] text-amber-800/90">
-                        Karena laporan keuangan menarik harga pure dari katalog, silakan isi harga sewanya dulu di menu Katalog Kebaya.
-                      </p>
-                      {onNavigateCatalog && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeModal();
-                            onNavigateCatalog();
-                          }}
-                          className="px-3 py-1 rounded-full bg-white border border-amber-300 text-[11px] font-semibold text-amber-900 cursor-pointer"
-                        >
-                          Buka Katalog Kebaya &rarr;
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )
-              )}
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-stone-700 block mb-1.5">
-                    Nama Penyewa (WA) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={renterName}
-                    onChange={(e) => setRenterName(e.target.value)}
-                    placeholder="Contoh: Kak Rina"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-[#7A1C30] outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-stone-700 block mb-1.5">
-                    Tanggal Sewa *
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">
+                    Tanggal Transaksi *
                   </label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-[#7A1C30] outline-hidden"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">
+                    {txType === 'income' ? 'Kategori Termin *' : 'Kategori Pengeluaran *'}
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
+                  >
+                    {(txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
+                      (c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </div>
+              </div>
+
+              {txType === 'income' && (
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">
+                    Pilih Paket dari Katalog
+                  </label>
+                  <select
+                    value={selectedPackageId}
+                    onChange={(e) => setSelectedPackageId(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
+                  >
+                    {packages.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name} (Rp{(p.basePrice || 0).toLocaleString('id-ID')})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">
+                    Nama Pasangan / Event
+                  </label>
+                  <input
+                    type="text"
+                    value={coupleName}
+                    onChange={(e) => setCoupleName(e.target.value)}
+                    placeholder={
+                      txType === 'income' ? 'Contoh: Nadia & Farhan' : 'Pasangan / Umum Kantor'
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">
+                    Tanggal Acara (Opsional)
+                  </label>
+                  <input
+                    type="date"
+                    value={eventDate}
+                    onChange={(e) => setEventDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="font-semibold text-stone-700 block mb-1.5">
-                  Catatan Singkat (Opsional)
-                </label>
-                <input
-                  type="text"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {txType === 'income' && (
+                  <div className="space-y-1">
+                    <label className="font-semibold text-stone-700 block">
+                      Biaya Add-on (Rp)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={addonAmount}
+                      onChange={(e) => setAddonAmount(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
+                    />
+                  </div>
+                )}
+
+                <div className={txType === 'income' ? 'space-y-1' : 'space-y-1 sm:col-span-2'}>
+                  <label className="font-semibold text-stone-700 block">
+                    Nominal Dibayar / Dikeluarkan (Rp) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="Contoh: 15000000"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-semibold text-stone-700 block">Catatan</label>
+                <textarea
+                  rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Contoh: Deal via Admin Fast 1 — Lunas"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-[#7A1C30] outline-hidden"
+                  placeholder="Rincian termin, nama vendor, atau keterangan lain..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold cursor-pointer"
+                  onClick={closeModal}
+                  className="px-4 py-2.5 rounded-xl border border-stone-200 text-stone-600 font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  disabled={!selectedKebaya || basePrice <= 0}
-                  className="px-5 py-2.5 rounded-full bg-[#FAF0F3] hover:bg-[#F3DCE3] text-[#7A1C30] border border-[#E5C3CE] font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="btn-glass-primary px-5 py-2.5 rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  Simpan ke Laporan
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Simpan Transaksi</span>
                 </button>
               </div>
             </form>

@@ -1,111 +1,142 @@
 import React from 'react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
-import { STUDIO_CONFIG } from '../../data/studioData';
+import { ArrowRight, Sparkles, MessageCircle, ShieldCheck, CalendarCheck2 } from 'lucide-react';
+import { WO_CONFIG } from '../../data/woConfigData';
 
 export function HeroBanner({
+  woConfig = WO_CONFIG,
+  packagesCount = 6,
+  startingPrice = 12500000,
   onExploreCatalog,
-  onOpenAppointment,
-  kebayasCount = 11,
-  startingPrice = 0,
-  studioConfig = STUDIO_CONFIG
+  onOpenConsultation
 }) {
-  const startLabel = startingPrice > 0 ? `Rp${Math.round(startingPrice / 1000)}rb` : '16.6K+';
-  const startSubLabel =
-    startingPrice > 0
-      ? `Mulai / Paket ${studioConfig.rentalDurationDays || 3} Hari`
-      : 'Pengikut @jahitbaju_qatalog';
+  const cfg = { ...WO_CONFIG, ...woConfig };
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FDF9F8] via-[#FAF3F2] to-[#FAF7F5] pt-8 pb-14 sm:pt-12 sm:pb-20 border-b border-[#F0E2E5]">
-      {/* Subtle Background Glows */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-amber-100/40 rounded-full blur-3xl pointer-events-none" />
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#F4EFE6] via-[#FAF8F3] to-[#FAF8F3] border-b border-[#E6D7B9]/60">
+      {/* Subtle Botanical & Champagne Ambient Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#CBD9CF]/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#E6D7B9]/35 blur-3xl"
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-          {/* Left Text Column */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full btn-glass text-[#7A1C30] text-[10px] sm:text-[11px] font-semibold tracking-normal sm:tracking-wide">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7A1C30] flex-shrink-0" />
-              <span>@jahitbaju_qatalog &times; @sewa_kebayapadang &bull; Padang</span>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-22">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Content */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#E6D7B9] shadow-2xs text-[11px] font-semibold text-[#3F5E4D]">
+              <Sparkles className="w-3.5 h-3.5 text-[#B5945B]" />
+              <span>{cfg.name} • {cfg.city}</span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-stone-900 leading-[1.15]">
-              {studioConfig.heroTitle} <br className="hidden sm:inline" />
-              <span className="italic font-normal text-[#7A1C30]">{studioConfig.heroHighlight}</span> {studioConfig.heroTitleSuffix}
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[58px] font-semibold text-[#1F2421] leading-[1.08] tracking-tight">
+              {cfg.heroTitle}{' '}
+              <span className="italic text-[#3F5E4D] font-medium">
+                {cfg.heroHighlight}
+              </span>{' '}
+              {cfg.heroTitleSuffix}
             </h1>
 
-            <p className="text-base sm:text-lg text-stone-600 max-w-xl mx-auto lg:mx-0 leading-relaxed font-light">
-              {studioConfig.heroDesc}
+            <p className="text-sm sm:text-[15.5px] text-stone-600 leading-relaxed max-w-xl">
+              {cfg.heroDesc}
             </p>
 
-            {/* CTA Buttons with Glassmorphism */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+            {/* Primary CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
+                type="button"
                 onClick={onExploreCatalog}
-                className="w-full sm:w-auto px-6 py-3 sm:px-7 sm:py-3.5 rounded-full btn-glass-primary font-semibold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 group cursor-pointer"
+                className="btn-glass-primary px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
-                <span>Jelajahi Katalog</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span>Lihat Paket Pernikahan</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
-                onClick={onOpenAppointment}
-                className="w-full sm:w-auto px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-emerald-50/90 hover:bg-emerald-100/90 text-emerald-800 border border-emerald-200/90 font-semibold text-xs sm:text-sm shadow-xs hover:shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                type="button"
+                onClick={onOpenConsultation}
+                className="btn-glass px-5 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-[#2F4A3B] inline-flex items-center gap-2 cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4 text-[#1FA855]" />
-                <span>Chat WhatsApp Admin</span>
+                <span>Cek Tanggal &amp; Konsultasi WA</span>
               </button>
             </div>
 
-            {/* Informative Trust Strip */}
-            <div className="pt-5 sm:pt-6 grid grid-cols-3 gap-2 sm:gap-4 border-t border-rose-200/60 max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
+            {/* Key Quick Stats */}
+            <div className="grid grid-cols-3 gap-3 sm:gap-5 pt-4 border-t border-[#E6D7B9]/70 max-w-lg">
               <div>
-                <p className="font-sans text-lg sm:text-2xl font-bold text-[#7A1C30] tabular-nums">{kebayasCount}+</p>
-                <p className="text-[10px] sm:text-xs text-stone-500 font-medium mt-0.5">Koleksi Katalog IG</p>
+                <p className="text-[10.5px] uppercase tracking-wider text-stone-500 font-semibold">
+                  Pilihan Paket
+                </p>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#1F2421] mt-0.5">
+                  {packagesCount}+
+                </p>
+                <p className="text-[11px] text-stone-500">All-In &amp; WO Only</p>
               </div>
               <div>
-                <p className="font-sans text-lg sm:text-2xl font-bold text-[#7A1C30] tabular-nums">{startLabel}</p>
-                <p className="text-[10px] sm:text-xs text-stone-500 font-medium mt-0.5">{startSubLabel}</p>
+                <p className="text-[10.5px] uppercase tracking-wider text-stone-500 font-semibold">
+                  Mulai Dari
+                </p>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#3F5E4D] mt-0.5">
+                  {startingPrice > 0
+                    ? `Rp${(startingPrice / 1000000).toFixed(1).replace('.0', '')} Jt`
+                    : 'Custom'}
+                </p>
+                <p className="text-[11px] text-stone-500">Bisa Simulasi Add-on</p>
               </div>
               <div>
-                <p className="font-sans text-lg sm:text-2xl font-bold text-[#7A1C30]">Custom</p>
-                <p className="text-[10px] sm:text-xs text-stone-500 font-medium mt-0.5">Sewa &amp; Jahit Kebaya</p>
+                <p className="text-[10.5px] uppercase tracking-wider text-stone-500 font-semibold">
+                  Lock Date DP
+                </p>
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#9A7B43] mt-0.5">
+                  {cfg.dpPercent || 30}%
+                </p>
+                <p className="text-[11px] text-stone-500">Pelunasan H-{cfg.settlementDeadlineDays || 14}</p>
               </div>
             </div>
-
           </div>
 
-          {/* Right Visual Column */}
-          <div className="lg:col-span-5 relative flex justify-center">
-            <div className="relative w-full max-w-md">
+          {/* Right Editorial Photo Collage */}
+          <div className="lg:col-span-5">
+            <div className="relative mx-auto max-w-md lg:max-w-none">
+              <div className="relative rounded-[28px] overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-[#EEF3EF]">
+                <img
+                  src="/images/qatalog/jbq_01_akad_blush_studio.jpg"
+                  alt="Pesona Wedding Organizer Showcase"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1C221E]/70 via-transparent to-transparent" />
 
-              {/* Main Visual Image Card */}
-              <div className="rounded-3xl overflow-hidden shadow-2xl border border-white/80 bg-white group">
-                <div className="relative aspect-4/5 overflow-hidden">
-                  <img
-                    src="/images/qatalog/jbq_02_minang_maroon_couple_studio.jpg"
-                    alt="Koleksi Adat Minang Jahitbaju Qatalog × Sewa Kebaya Padang by @eragumala"
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-900/65 via-transparent to-transparent" />
-
-                  {/* Floating Tags - Glass style */}
-                  <div className="absolute top-4 left-4 btn-glass px-3 py-1 rounded-full text-[10.5px] font-semibold text-[#7A1C30] tracking-wide">
-                    @jahitbaju_qatalog &times; @sewa_kebayapadang
+                <div className="absolute bottom-4 left-4 right-4 glass-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#9A7B43]">
+                      WhatsApp-First Planning
+                    </p>
+                    <p className="font-serif text-base sm:text-lg font-bold text-[#1F2421] leading-tight">
+                      Free Konsultasi 1-on-1 &amp; Cek Tanggal
+                    </p>
                   </div>
-
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <p className="text-xs uppercase tracking-widest text-rose-200 font-medium">Koleksi Unggulan</p>
-                    <h3 className="font-serif text-xl font-bold">Couple Adat Minang &bull; JBQ-02</h3>
-                    <p className="text-xs text-stone-200 mt-1">Sewa Pengantin &bull; Adat Minang &bull; Jahit Wisuda</p>
-                  </div>
+                  <span className="w-10 h-10 rounded-full bg-[#3F5E4D] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <CalendarCheck2 className="w-5 h-5" />
+                  </span>
                 </div>
               </div>
 
+              {/* Floating Trust Pill */}
+              <div className="hidden sm:flex items-center gap-2.5 absolute -top-4 -left-5 bg-white/95 backdrop-blur-md border border-[#E6D7B9] rounded-2xl px-4 py-2.5 shadow-lg">
+                <span className="w-8 h-8 rounded-xl bg-[#EEF3EF] text-[#3F5E4D] flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <div className="leading-tight">
+                  <p className="text-xs font-bold text-[#1F2421]">Tim Crew Profesional</p>
+                  <p className="text-[10.5px] text-stone-500">Full Rundown &amp; Vendor Handling</p>
+                </div>
+              </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect width="160" height="160" rx="32" fill="#FAF8F3"/>
+  <rect x="10" y="10" width="140" height="140" rx="24" stroke="#B5945B" stroke-width="2" stroke-opacity="0.7"/>
+  <rect x="17" y="17" width="126" height="126" rx="19" stroke="#3F5E4D" stroke-width="1" stroke-opacity="0.25"/>
+  <!-- Botanical leaf accent -->
+  <path d="M80 26C86 33 88 40 80 47C72 40 74 33 80 26Z" fill="#3F5E4D" fill-opacity="0.88"/>
+  <path d="M68 36C74 38 77 42 79 47C72 46 69 42 68 36Z" fill="#B5945B" fill-opacity="0.88"/>
+  <path d="M92 36C86 38 83 42 81 47C88 46 91 42 92 36Z" fill="#B5945B" fill-opacity="0.88"/>
+  <!-- Monogram P -->
+  <text x="80" y="108" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="68" font-weight="600" fill="#3F5E4D" letter-spacing="-2">P</text>
+  <!-- Bottom subtitle -->
+  <text x="80" y="131" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#B5945B" letter-spacing="3.5">PESONA WO</text>
+</svg>

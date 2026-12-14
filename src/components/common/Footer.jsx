@@ -1,5 +1,5 @@
 import React from 'react';
-import { STUDIO_CONFIG } from '../../data/studioData';
+import { WO_CONFIG } from '../../data/woConfigData';
 import { MapPin, Clock, MessageCircle, ExternalLink } from 'lucide-react';
 
 function InstagramIcon({ className = 'w-3.5 h-3.5' }) {
@@ -20,37 +20,36 @@ function TikTokIcon({ className = 'w-3.5 h-3.5' }) {
   );
 }
 
-export function Footer({ studioConfig = STUDIO_CONFIG }) {
-  const cfg = { ...STUDIO_CONFIG, ...studioConfig };
-  const mapsQuery = encodeURIComponent(cfg.studio1 || cfg.address || cfg.city);
+export function Footer({ woConfig = WO_CONFIG }) {
+  const cfg = { ...WO_CONFIG, ...woConfig };
+  const mapsQuery = encodeURIComponent(cfg.address || cfg.city);
 
   const wa1Url = `https://api.whatsapp.com/send?phone=${cfg.whatsappNumber}&text=${encodeURIComponent(
-    `Halo ${cfg.admin1Name || 'Admin Fast 1'} ${cfg.name}, saya ingin tanya katalog & jadwal sewa kebaya.`
+    `Halo ${cfg.admin1Name || 'Admin Planner 1'} ${cfg.name}, saya ingin cek ketersediaan tanggal & paket pernikahan.`
   )}`;
   const wa2Url = cfg.whatsappNumber2
     ? `https://api.whatsapp.com/send?phone=${cfg.whatsappNumber2}&text=${encodeURIComponent(
-        `Halo ${cfg.admin2Name || 'Admin Fast 2'} ${cfg.name}, saya ingin tanya jadwal fitting / jahit custom.`
+        `Halo ${cfg.admin2Name || 'Admin Planner 2'} ${cfg.name}, saya ingin konsultasi paket custom & vendor pernikahan.`
       )}`
     : null;
 
   return (
-    <footer className="bg-[#1A1615] text-stone-300 pt-14 sm:pt-16 pb-20 sm:pb-12 border-t border-stone-800/90">
+    <footer className="bg-[#1C221E] text-stone-300 pt-14 sm:pt-16 pb-20 sm:pb-12 border-t border-stone-800/90">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-9 lg:gap-10 pb-10 sm:pb-12 border-b border-stone-800">
-
-          {/* Column 1: Brand Identity & Official Social Media (Wider 5-col so handles never truncate) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-9 lg:gap-10 pb-10 sm:pb-12 border-b border-white/10">
+          {/* Column 1: Brand Identity */}
           <div className="space-y-4 md:col-span-5">
             <div className="flex items-center gap-3.5">
               <img
-                src={cfg.logoUrl || '/images/qatalog/logo_qkp.jpg'}
+                src={cfg.logoUrl || '/images/logo-pesona-wedding.png'}
                 alt={`Logo ${cfg.name}`}
-                className="w-14 h-14 object-contain rounded-xl bg-white p-1 ring-1 ring-white/25 flex-shrink-0 shadow-xs"
+                className="w-14 h-14 object-cover rounded-full bg-black ring-2 ring-[#DFC38D]/60 flex-shrink-0 shadow-sm"
               />
               <div className="min-w-0">
                 <h3 className="font-serif text-2xl font-bold tracking-wide text-white leading-tight">
                   {cfg.name}
                 </h3>
-                <p className="text-[11.5px] text-rose-200/90 font-medium mt-0.5 break-words">
+                <p className="text-[11px] text-[#DFC38D] font-medium mt-0.5 uppercase tracking-wider">
                   {cfg.tagline}
                 </p>
               </div>
@@ -60,45 +59,55 @@ export function Footer({ studioConfig = STUDIO_CONFIG }) {
               {cfg.heroDesc}
             </p>
 
-            {/* Official Social Media Pills */}
             <div className="pt-1 space-y-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500">
                 Media Sosial Resmi
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={cfg.instagramUrl || 'https://www.instagram.com/jahitbaju_qatalog'}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-400/15 border border-white/10 hover:border-rose-300/40 text-xs text-stone-200 hover:text-rose-200 transition-colors"
-                  title="Instagram Katalog Resmi"
-                >
-                  <InstagramIcon className="w-3.5 h-3.5 text-rose-300 flex-shrink-0" />
-                  <span>{cfg.instagram || '@jahitbaju_qatalog'}</span>
-                </a>
-
-                {cfg.ownerInstagram && (
+                {cfg.instagram && (
                   <a
-                    href={cfg.ownerInstagramUrl || 'https://www.instagram.com/eragumala'}
+                    href={cfg.instagramUrl || 'https://www.instagram.com'}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-400/15 border border-white/10 hover:border-rose-300/40 text-xs text-stone-200 hover:text-rose-200 transition-colors"
-                    title="Instagram Owner / Desainer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-[#3F5E4D]/35 border border-white/10 hover:border-[#DFC38D]/40 text-xs text-stone-200 hover:text-[#DFC38D] transition-colors"
                   >
-                    <InstagramIcon className="w-3.5 h-3.5 text-amber-300/90 flex-shrink-0" />
-                    <span>{cfg.ownerInstagram}</span>
+                    <InstagramIcon className="w-3.5 h-3.5 text-[#DFC38D] flex-shrink-0" />
+                    <span>{cfg.instagram}</span>
+                  </a>
+                )}
+
+                {cfg.attireInstagram && (
+                  <a
+                    href={cfg.attireInstagramUrl || 'https://www.instagram.com/pesona_attire/'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-[#3F5E4D]/35 border border-white/10 hover:border-[#DFC38D]/40 text-xs text-stone-200 hover:text-[#DFC38D] transition-colors"
+                  >
+                    <InstagramIcon className="w-3.5 h-3.5 text-[#9BC4AC] flex-shrink-0" />
+                    <span>{cfg.attireInstagram}</span>
+                  </a>
+                )}
+
+                {cfg.linktreeUrl && (
+                  <a
+                    href={cfg.linktreeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-[#3F5E4D]/35 border border-white/10 hover:border-[#DFC38D]/40 text-xs text-stone-200 hover:text-[#DFC38D] transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-[#DFC38D] flex-shrink-0" />
+                    <span>Linktree Resmi</span>
                   </a>
                 )}
 
                 {cfg.tiktok && (
                   <a
-                    href={cfg.tiktokUrl || `https://www.tiktok.com/${cfg.tiktok}`}
+                    href={cfg.tiktokUrl || 'https://www.tiktok.com'}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-400/15 border border-white/10 hover:border-rose-300/40 text-xs text-stone-200 hover:text-rose-200 transition-colors"
-                    title="TikTok Resmi"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-[#3F5E4D]/35 border border-white/10 hover:border-[#DFC38D]/40 text-xs text-stone-200 hover:text-[#DFC38D] transition-colors"
                   >
-                    <TikTokIcon className="w-3.5 h-3.5 text-rose-200 flex-shrink-0" />
+                    <TikTokIcon className="w-3.5 h-3.5 text-[#9BC4AC] flex-shrink-0" />
                     <span>{cfg.tiktok}</span>
                   </a>
                 )}
@@ -106,21 +115,21 @@ export function Footer({ studioConfig = STUDIO_CONFIG }) {
             </div>
           </div>
 
-          {/* Column 2: Studio Location & Direct WhatsApp */}
+          {/* Column 2: Galeri & Kontak WA */}
           <div className="space-y-3 md:col-span-3">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-rose-200">
-              Studio &amp; Kontak WA
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DFC38D]">
+              Galeri &amp; Kontak WA
             </h4>
             <ul className="space-y-2.5 text-xs text-stone-400">
               <li className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-rose-300 flex-shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[#9BC4AC] flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <span className="leading-relaxed block">{cfg.address}</span>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-300 hover:text-rose-200 transition-colors"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#DFC38D] hover:text-white transition-colors"
                   >
                     <span>Buka Google Maps</span>
                     <ExternalLink className="w-3 h-3" />
@@ -128,7 +137,7 @@ export function Footer({ studioConfig = STUDIO_CONFIG }) {
                 </div>
               </li>
               <li className="flex items-start gap-2">
-                <Clock className="w-3.5 h-3.5 text-rose-300 flex-shrink-0 mt-0.5" />
+                <Clock className="w-3.5 h-3.5 text-[#9BC4AC] flex-shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{cfg.openingHours}</span>
               </li>
               <li className="pt-1 space-y-1.5">
@@ -139,7 +148,7 @@ export function Footer({ studioConfig = STUDIO_CONFIG }) {
                   className="flex items-center gap-2 text-stone-300 hover:text-emerald-300 transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                  <span>{cfg.admin1Name || 'Admin Fast 1'}: {cfg.whatsappDisplay}</span>
+                  <span>{cfg.admin1Name}: {cfg.whatsappDisplay}</span>
                 </a>
                 {wa2Url && cfg.whatsappDisplay2 && (
                   <a
@@ -149,45 +158,43 @@ export function Footer({ studioConfig = STUDIO_CONFIG }) {
                     className="flex items-center gap-2 text-stone-300 hover:text-emerald-300 transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                    <span>{cfg.admin2Name || 'Admin Fast 2'}: {cfg.whatsappDisplay2}</span>
+                    <span>{cfg.admin2Name}: {cfg.whatsappDisplay2}</span>
                   </a>
                 )}
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Koleksi Unggulan */}
+          {/* Column 3: Kategori Paket */}
           <div className="space-y-3 md:col-span-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-rose-200">
-              Koleksi Unggulan
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DFC38D]">
+              Kategori Paket
             </h4>
             <ul className="space-y-2 text-xs text-stone-400">
-              <li>Baju Adat Minang &amp; Suntiang</li>
-              <li>Kebaya Akad &amp; Anak Daro</li>
-              <li>Prewedding Adat &amp; Gown Putih</li>
-              <li>Jahit Wisuda &amp; Bridesmaid</li>
+              <li>All-In Ballroom Wedding</li>
+              <li>Adat Minang &amp; Tradisional</li>
+              <li>Intimate Garden &amp; Villa</li>
+              <li>Akad Nikah &amp; WO Hari-H</li>
             </ul>
           </div>
 
-          {/* Column 4: Layanan Studio */}
+          {/* Column 4: Layanan Utama */}
           <div className="space-y-3 md:col-span-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-rose-200">
-              Layanan Studio
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DFC38D]">
+              Layanan Utama
             </h4>
             <ul className="space-y-2 text-xs text-stone-400">
-              <li>Free Fitting 1-on-1 di Studio</li>
-              <li>Free Penyesuaian Ukuran (Resize)</li>
-              <li>Terima Bersih (Free Laundry)</li>
-              <li>Pengiriman Kilat Luar Kota</li>
+              <li>Full Wedding Planning</li>
+              <li>Manajemen Rundown &amp; Vendor</li>
+              <li>Technical Meeting Keluarga</li>
+              <li>Free Konsultasi 1-on-1</li>
             </ul>
           </div>
-
         </div>
 
-        {/* Bottom Copyright Bar (extra right padding on desktop so floating WA button never overlaps) */}
         <div className="pt-7 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-2 sm:pr-44">
           <p className="text-center sm:text-left">
-            &copy; 2026 {cfg.name} &times; Sewa Kebaya Padang (by @eragumala). Seluruh Hak Cipta Dilindungi.
+            &copy; 2026 {cfg.name}. Seluruh Hak Cipta Dilindungi.
           </p>
           <p className="text-stone-500 whitespace-nowrap">{cfg.city}</p>
         </div>

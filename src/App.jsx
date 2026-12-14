@@ -5,34 +5,62 @@ import { Footer } from './components/common/Footer';
 import { FloatingWhatsapp } from './components/common/FloatingWhatsapp';
 import { RevealOnScroll } from './components/common/RevealOnScroll';
 
-// Public Storefront Components (WhatsApp-first, Showcase without calendar)
+// Public Storefront Components (WhatsApp-First & Meta Ads Ready)
 import { HeroBanner } from './components/storefront/HeroBanner';
 import {
   AdvantagesSection,
   FeaturedCatalogSection,
   FaqAndLocationSection
 } from './components/storefront/HomeSections';
-import { HowToRentView } from './components/storefront/HowToRentView';
+import { HowToBookView } from './components/storefront/HowToBookView';
 import { CatalogView } from './components/storefront/CatalogView';
 import { ProductDetailModal } from './components/storefront/ProductDetailModal';
+import { ClientTrackerModal } from './components/storefront/ClientTrackerModal';
+import {
+  PortfolioSection,
+  VendorAndVenueSection
+} from './components/storefront/PortfolioVendorVenueSection';
 
-// Streamlined 3-Menu Admin Backoffice Components
+// 6-Menu Wedding Organizer Admin Backoffice Components
 import { AdminLoginView } from './components/admin/AdminLoginView';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { AdminDashboardView } from './components/admin/AdminDashboardView';
-import { KebayaCatalogAdmin } from './components/admin/KebayaCatalogAdmin';
+import { PackageCatalogAdmin } from './components/admin/PackageCatalogAdmin';
+import { ContentDirectoryAdmin } from './components/admin/ContentDirectoryAdmin';
+import { BookingScheduleView } from './components/admin/BookingScheduleView';
 import { FinancialReportView } from './components/admin/FinancialReportView';
 import { SettingsView } from './components/admin/SettingsView';
 
-// Initial Data
-import { INITIAL_KEBAYA_LIST } from './data/kebayaData';
-import { INITIAL_FINANCE_ENTRIES, STUDIO_CONFIG } from './data/studioData';
+// Initial WO Data
+import {
+  INITIAL_PACKAGES,
+  INITIAL_ADDONS,
+  INITIAL_PORTFOLIO,
+  INITIAL_VENDORS,
+  INITIAL_ATTIRES,
+  INITIAL_VENUES,
+  INITIAL_BOOKINGS,
+  INITIAL_FINANCE_ENTRIES
+} from './data/packageData';
+import {
+  WO_CONFIG,
+  INITIAL_TESTIMONIALS,
+  INITIAL_FAQS
+} from './data/woConfigData';
 
 const STORAGE_KEYS = {
-  config: 'jahitbaju_qatalog_config_v9',
-  kebayas: 'jahitbaju_qatalog_kebayas_v7',
-  finance: 'jahitbaju_qatalog_finance_v2',
-  auth: 'qatalog_kebaya_padang_admin_auth_v2'
+  settings: 'wo_settings_pesona_v2',
+  packages: 'wo_packages_pesona_v2',
+  addons: 'wo_addons_pesona_v2',
+  portfolio: 'wo_portfolio_pesona_v1',
+  venues: 'wo_venues_pesona_v1',
+  vendors: 'wo_vendors_pesona_v1',
+  attires: 'wo_attires_pesona_v1',
+  testimonials: 'wo_testimonials_pesona_v1',
+  faqs: 'wo_faqs_pesona_v1',
+  bookings: 'wo_bookings_pesona_v4',
+  finance: 'wo_finance_pesona_v2',
+  auth: 'wo_admin_auth_v1'
 };
 
 function readJsonStorage(key, fallback) {
@@ -52,7 +80,6 @@ function writeJsonStorage(key, value) {
   }
 }
 
-// Custom easeInOutCubic smooth scroll (no jitter, consistent speed across browsers)
 function animateWindowScrollTo(targetY, duration = 680) {
   const startY = window.scrollY;
   const distance = Math.max(0, targetY) - startY;
@@ -74,17 +101,17 @@ function animateWindowScrollTo(targetY, duration = 680) {
   requestAnimationFrame(step);
 }
 
-function findInitialSharedKebaya(kebayaList) {
+function findInitialSharedPackage(packageList) {
   try {
     const params = new URLSearchParams(window.location.search);
-    const codeParam = params.get('kebaya');
+    const codeParam = params.get('paket');
     if (!codeParam) return null;
     const normalized = codeParam.trim().toLowerCase();
     return (
-      kebayaList.find(
-        (k) =>
-          (k.code || '').toLowerCase() === normalized ||
-          (k.id || '').toLowerCase() === normalized
+      packageList.find(
+        (p) =>
+          (p.code || '').toLowerCase() === normalized ||
+          (p.id || '').toLowerCase() === normalized
       ) || null
     );
   } catch {
@@ -92,13 +119,13 @@ function findInitialSharedKebaya(kebayaList) {
   }
 }
 
-function syncProductUrlParam(kebaya) {
+function syncPackageUrlParam(pkg) {
   try {
     const url = new URL(window.location.href);
-    if (kebaya) {
-      url.searchParams.set('kebaya', kebaya.code || kebaya.id);
+    if (pkg) {
+      url.searchParams.set('paket', pkg.code || pkg.id);
     } else {
-      url.searchParams.delete('kebaya');
+      url.searchParams.delete('paket');
     }
     window.history.replaceState({}, '', url.toString());
   } catch {
@@ -107,7 +134,7 @@ function syncProductUrlParam(kebaya) {
 }
 
 export default function App() {
-  // Mode: 'client' (Public Web) vs 'admin' (Streamlined Studio Admin)
+  // Mode: 'client' (Public Web) vs 'admin' (WO Admin Backoffice)
   const [currentMode, setCurrentMode] = useState('client');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
     try {
@@ -117,44 +144,78 @@ export default function App() {
     }
   });
 
-  // Client view: 'home' (1-page Beranda) vs 'catalog' (Dedicated Full Catalog page)
+  // Client view: 'home' vs 'catalog'
   const [activeClientTab, setActiveClientTab] = useState('home');
   const [activeHomeSection, setActiveHomeSection] = useState('hero');
 
-  // Streamlined 3-Menu Admin page: 'dashboard', 'catalog-admin', 'settings'
+  // 5-Menu Admin page: 'dashboard' | 'packages' | 'bookings' | 'finance' | 'settings'
   const [activeAdminPage, setActiveAdminPage] = useState('dashboard');
 
   // Persisted Core State
-  const [studioConfig, setStudioConfig] = useState(() => ({
-    ...STUDIO_CONFIG,
-    ...readJsonStorage(STORAGE_KEYS.config, {})
+  const [woConfig, setWoConfig] = useState(() => ({
+    ...WO_CONFIG,
+    ...readJsonStorage(STORAGE_KEYS.settings, {})
   }));
-  const [kebayas, setKebayas] = useState(() =>
-    readJsonStorage(STORAGE_KEYS.kebayas, INITIAL_KEBAYA_LIST)
+  const [packages, setPackages] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.packages, INITIAL_PACKAGES)
+  );
+  const [addons, setAddons] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.addons, INITIAL_ADDONS)
+  );
+  const [bookings, setBookings] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.bookings, INITIAL_BOOKINGS)
   );
   const [financeEntries, setFinanceEntries] = useState(() =>
     readJsonStorage(STORAGE_KEYS.finance, INITIAL_FINANCE_ENTRIES)
   );
-
-  // Active Product Detail Modal (auto-opens if URL contains ?kebaya=FKB-xx)
-  const [detailKebaya, setDetailKebaya] = useState(() =>
-    findInitialSharedKebaya(readJsonStorage(STORAGE_KEYS.kebayas, INITIAL_KEBAYA_LIST))
+  const [portfolio, setPortfolio] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.portfolio, INITIAL_PORTFOLIO)
+  );
+  const [venues, setVenues] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.venues, INITIAL_VENUES)
+  );
+  const [vendors, setVendors] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.vendors, INITIAL_VENDORS)
+  );
+  const [attires, setAttires] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.attires, INITIAL_ATTIRES)
+  );
+  const [testimonials, setTestimonials] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.testimonials, INITIAL_TESTIMONIALS)
+  );
+  const [faqs, setFaqs] = useState(() =>
+    readJsonStorage(STORAGE_KEYS.faqs, INITIAL_FAQS)
   );
 
-  // 2-Admin WhatsApp Chooser Modal (for Hero & Fitting Studio CTAs)
+  // Active Package Detail Modal (auto-opens if URL contains ?paket=WO-01)
+  const [detailPackage, setDetailPackage] = useState(() =>
+    findInitialSharedPackage(readJsonStorage(STORAGE_KEYS.packages, INITIAL_PACKAGES))
+  );
+
+  // 2-Admin WhatsApp Chooser Modal (for Hero & Consultation CTAs)
   const [waPickerContext, setWaPickerContext] = useState(null);
+
+  // Quick-Record Booking Shortcut from Package Catalog Admin -> Booking Schedule
+  const [quickBookingPackageId, setQuickBookingPackageId] = useState(null);
+
+  // Quick-Record Payment Shortcut from Booking Schedule -> Finance
+  const [quickFinanceBookingId, setQuickFinanceBookingId] = useState(null);
+
+  // Public Client Booking Tracker Modal
+  const [trackerOpen, setTrackerOpen] = useState(false);
+  const [trackerInitialCode, setTrackerInitialCode] = useState('');
 
   const [showBackToTop, setShowBackToTop] = useState(false);
   const scrollSpyLockUntilRef = useRef(0);
 
-  const handleSelectKebaya = (kebaya) => {
-    setDetailKebaya(kebaya);
-    syncProductUrlParam(kebaya);
+  const handleSelectPackage = (pkg) => {
+    setDetailPackage(pkg);
+    syncPackageUrlParam(pkg);
   };
 
-  const handleCloseKebayaDetail = () => {
-    setDetailKebaya(null);
-    syncProductUrlParam(null);
+  const handleClosePackageDetail = () => {
+    setDetailPackage(null);
+    syncPackageUrlParam(null);
   };
 
   // Smooth scroll-spy for active Navbar indicator + Back-to-Top button
@@ -170,9 +231,10 @@ export default function App() {
 
       const sections = [
         { key: 'faq-lokasi', id: 'faq-lokasi-section' },
-        { key: 'koleksi', id: 'koleksi-preview-section' },
-        { key: 'cara-sewa', id: 'cara-sewa-section' },
-        { key: 'keunggulan', id: 'keunggulan-section' }
+        { key: 'cara-booking', id: 'cara-booking-section' },
+        { key: 'vendor-venue', id: 'vendor-venue-section' },
+        { key: 'portofolio', id: 'portofolio-section' },
+        { key: 'paket', id: 'paket-preview-section' }
       ];
 
       let matched = 'hero';
@@ -229,16 +291,16 @@ export default function App() {
 
   const handleOpenFullCatalog = () => {
     setActiveClientTab('catalog');
-    setActiveHomeSection('koleksi');
+    setActiveHomeSection('paket');
     scrollSpyLockUntilRef.current = Date.now() + 700;
     animateWindowScrollTo(0, 500);
   };
 
   const buildPickerWaUrl = (phone, adminLabel, contextType) => {
     const text =
-      contextType === 'fitting'
-        ? `Halo ${adminLabel} ${studioConfig.name},\nSaya ingin menjadwalkan *Fitting Studio 1-on-1*.\nLokasi: ${studioConfig.studio1 || studioConfig.address}\n\nMohon info hari & jam kosong yang tersedia ya. Terima kasih!`
-        : `Halo ${adminLabel} ${studioConfig.name},\nSaya ingin tanya seputar koleksi sewa kebaya & ketersediaan untuk acara saya. Mohon infonya ya. Terima kasih!`;
+      contextType === 'consultation'
+        ? `Halo ${adminLabel} ${woConfig.name},\nSaya ingin menjadwalkan *Free Konsultasi 1-on-1* untuk rencana pernikahan kami.\n\n*Rencana Tanggal Acara:* \n*Perkiraan Jumlah Tamu (Pax):* \n*Lokasi / Venue:* \n\nMohon info jadwal konsultasi yang tersedia ya. Terima kasih!`
+        : `Halo ${adminLabel} ${woConfig.name},\nSaya ingin cek ketersediaan tanggal dan konsultasi seputar paket Wedding Organizer.\n\n*Rencana Tanggal Acara:* \n*Lokasi / Venue:* \n\nMohon infonya ya. Terima kasih!`;
     return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
   };
 
@@ -250,7 +312,7 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    showToast(`Selamat datang di Admin ${studioConfig.name}!`);
+    showToast(`Selamat datang di Dashboard ${woConfig.name}!`);
   };
 
   const handleAdminLogout = () => {
@@ -261,91 +323,298 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    showToast('Anda telah keluar dari sesi Admin Studio.');
+    showToast('Anda telah keluar dari sesi Admin WO.');
   };
 
-  // Studio Settings Handlers
-  const handleSaveStudioConfig = (nextConfig) => {
-    setStudioConfig(nextConfig);
-    writeJsonStorage(STORAGE_KEYS.config, nextConfig);
+  // Settings Handlers
+  const handleSaveWoConfig = (nextConfig) => {
+    setWoConfig(nextConfig);
+    writeJsonStorage(STORAGE_KEYS.settings, nextConfig);
     showToast('Pengaturan website & kontak WA berhasil diperbarui!');
   };
 
-  const handleResetStudioConfig = () => {
-    setStudioConfig(STUDIO_CONFIG);
+  const handleResetWoConfig = () => {
+    setWoConfig(WO_CONFIG);
     try {
-      localStorage.removeItem(STORAGE_KEYS.config);
+      localStorage.removeItem(STORAGE_KEYS.settings);
     } catch {
       // ignore storage errors
     }
     showToast('Pengaturan dikembalikan ke konfigurasi awal.');
   };
 
-  // Catalog CRUD Handlers
-  const handleToggleKebayaStatus = (kebayaId) => {
-    setKebayas((prev) => {
-      const updated = prev.map((k) =>
-        k.id === kebayaId
-          ? { ...k, status: k.status === 'Available' ? 'Maintenance' : 'Available' }
-          : k
+  // Package CRUD Handlers
+  const handleTogglePackageStatus = (packageId) => {
+    setPackages((prev) => {
+      const updated = prev.map((p) => {
+        if (p.id !== packageId) return p;
+        const nextStatus =
+          p.status === 'Available'
+            ? 'Limited'
+            : p.status === 'Limited'
+              ? 'Inactive'
+              : 'Available';
+        return { ...p, status: nextStatus };
+      });
+      writeJsonStorage(STORAGE_KEYS.packages, updated);
+      return updated;
+    });
+    showToast('Status ketersediaan paket diperbarui.');
+  };
+
+  const handleAddPackage = (newPkg) => {
+    setPackages((prev) => {
+      const updated = [newPkg, ...prev];
+      writeJsonStorage(STORAGE_KEYS.packages, updated);
+      return updated;
+    });
+    showToast(`Paket ${newPkg.code} berhasil ditambahkan ke katalog publik!`);
+  };
+
+  const handleUpdatePackage = (updatedPkg) => {
+    setPackages((prev) => {
+      const updated = prev.map((p) => (p.id === updatedPkg.id ? updatedPkg : p));
+      writeJsonStorage(STORAGE_KEYS.packages, updated);
+      return updated;
+    });
+    showToast(`Paket ${updatedPkg.code} berhasil diperbarui!`);
+  };
+
+  const handleDeletePackage = (packageId) => {
+    setPackages((prev) => {
+      const updated = prev.filter((p) => p.id !== packageId);
+      writeJsonStorage(STORAGE_KEYS.packages, updated);
+      return updated;
+    });
+    showToast('Paket WO dihapus dari katalog.');
+  };
+
+  // Add-on CRUD Handlers
+  const handleAddAddon = (addon) => {
+    setAddons((prev) => {
+      const updated = [...prev, addon];
+      writeJsonStorage(STORAGE_KEYS.addons, updated);
+      return updated;
+    });
+    showToast(`Add-on "${addon.name}" ditambahkan!`);
+  };
+
+  const handleUpdateAddon = (updatedAddon) => {
+    setAddons((prev) => {
+      const updated = prev.map((a) => (a.id === updatedAddon.id ? updatedAddon : a));
+      writeJsonStorage(STORAGE_KEYS.addons, updated);
+      return updated;
+    });
+    showToast(`Add-on "${updatedAddon.name}" diperbarui!`);
+  };
+
+  const handleDeleteAddon = (addonId) => {
+    setAddons((prev) => {
+      const updated = prev.filter((a) => a.id !== addonId);
+      writeJsonStorage(STORAGE_KEYS.addons, updated);
+      return updated;
+    });
+    showToast('Layanan add-on dihapus.');
+  };
+
+  // Booking Schedule Handlers
+  const handleQuickRecordBooking = (pkg) => {
+    setQuickBookingPackageId(pkg.id);
+    setActiveAdminPage('bookings');
+  };
+
+  const handleAddBooking = (booking, options = {}) => {
+    setBookings((prev) => {
+      const updated = [booking, ...prev];
+      writeJsonStorage(STORAGE_KEYS.bookings, updated);
+      return updated;
+    });
+    if (booking.packageId && options.incrementBooked !== false) {
+      setPackages((prev) => {
+        const updated = prev.map((p) =>
+          p.id === booking.packageId ? { ...p, timesBooked: (p.timesBooked || 0) + 1 } : p
+        );
+        writeJsonStorage(STORAGE_KEYS.packages, updated);
+        return updated;
+      });
+    }
+    showToast(
+      options.toastText || `Jadwal acara ${booking.coupleName} berhasil disimpan!`
+    );
+  };
+
+  const handleUpdateBookingStatus = (bookingId, nextStatus) => {
+    setBookings((prev) => {
+      const updated = prev.map((b) =>
+        b.id === bookingId ? { ...b, status: nextStatus } : b
       );
-      writeJsonStorage(STORAGE_KEYS.kebayas, updated);
+      writeJsonStorage(STORAGE_KEYS.bookings, updated);
       return updated;
     });
-    showToast('Status kebaya diperbarui.');
+    showToast(`Status booking diperbarui menjadi ${nextStatus}.`);
   };
 
-  const handleAddKebaya = (newK) => {
-    setKebayas((prev) => {
-      const updated = [newK, ...prev];
-      writeJsonStorage(STORAGE_KEYS.kebayas, updated);
+  const handleUpdateBookingProject = (bookingId, patch) => {
+    setBookings((prev) => {
+      const updated = prev.map((b) => (b.id === bookingId ? { ...b, ...patch } : b));
+      writeJsonStorage(STORAGE_KEYS.bookings, updated);
       return updated;
     });
-    showToast(`Koleksi ${newK.code} berhasil ditambahkan ke katalog publik!`);
   };
 
-  const handleUpdateKebaya = (updatedK) => {
-    setKebayas((prev) => {
-      const updated = prev.map((k) => (k.id === updatedK.id ? updatedK : k));
-      writeJsonStorage(STORAGE_KEYS.kebayas, updated);
+  // CMS Handlers (Portfolio, Venues, Vendors, Testimonials, FAQs)
+  const handleAddPortfolio = (item) => {
+    setPortfolio((prev) => {
+      const updated = [item, ...prev];
+      writeJsonStorage(STORAGE_KEYS.portfolio, updated);
       return updated;
     });
-    showToast(`Koleksi ${updatedK.code} berhasil diperbarui!`);
+    showToast('Portofolio acara berhasil ditambahkan!');
   };
-
-  const handleDeleteKebaya = (kebayaId) => {
-    setKebayas((prev) => {
-      const updated = prev.filter((k) => k.id !== kebayaId);
-      writeJsonStorage(STORAGE_KEYS.kebayas, updated);
+  const handleDeletePortfolio = (id) => {
+    setPortfolio((prev) => {
+      const updated = prev.filter((x) => x.id !== id);
+      writeJsonStorage(STORAGE_KEYS.portfolio, updated);
       return updated;
     });
-    showToast('Koleksi kebaya dihapus dari katalog.');
+    showToast('Portofolio dihapus.');
   };
 
-  // Pure Catalog-Driven Financial Report Handlers
-  const [quickRecordKebayaId, setQuickRecordKebayaId] = useState(null);
+  const handleAddVenue = (item) => {
+    setVenues((prev) => {
+      const updated = [item, ...prev];
+      writeJsonStorage(STORAGE_KEYS.venues, updated);
+      return updated;
+    });
+    showToast('Venue rekanan berhasil ditambahkan!');
+  };
+  const handleDeleteVenue = (id) => {
+    setVenues((prev) => {
+      const updated = prev.filter((x) => x.id !== id);
+      writeJsonStorage(STORAGE_KEYS.venues, updated);
+      return updated;
+    });
+    showToast('Venue dihapus.');
+  };
 
-  const handleQuickRecordRental = (kebaya) => {
-    setQuickRecordKebayaId(kebaya.id);
+  const handleAddVendor = (item) => {
+    setVendors((prev) => {
+      const updated = [item, ...prev];
+      writeJsonStorage(STORAGE_KEYS.vendors, updated);
+      return updated;
+    });
+    showToast('Vendor berhasil ditambahkan!');
+  };
+  const handleDeleteVendor = (id) => {
+    setVendors((prev) => {
+      const updated = prev.filter((x) => x.id !== id);
+      writeJsonStorage(STORAGE_KEYS.vendors, updated);
+      return updated;
+    });
+    showToast('Vendor dihapus.');
+  };
+
+  const handleAddAttire = (item) => {
+    setAttires((prev) => {
+      const updated = [item, ...prev];
+      writeJsonStorage(STORAGE_KEYS.attires, updated);
+      return updated;
+    });
+    showToast('Koleksi attire @pesona_attire berhasil ditambahkan!');
+  };
+  const handleDeleteAttire = (id) => {
+    setAttires((prev) => {
+      const updated = prev.filter((x) => x.id !== id);
+      writeJsonStorage(STORAGE_KEYS.attires, updated);
+      return updated;
+    });
+    showToast('Koleksi attire dihapus.');
+  };
+
+  const handleAddTestimonial = (item) => {
+    setTestimonials((prev) => {
+      const updated = [item, ...prev];
+      writeJsonStorage(STORAGE_KEYS.testimonials, updated);
+      return updated;
+    });
+    showToast('Testimoni baru ditambahkan!');
+  };
+  const handleDeleteTestimonial = (id) => {
+    setTestimonials((prev) => {
+      const updated = prev.filter((x) => x.id !== id);
+      writeJsonStorage(STORAGE_KEYS.testimonials, updated);
+      return updated;
+    });
+    showToast('Testimoni dihapus.');
+  };
+
+  const handleAddFaq = (item) => {
+    setFaqs((prev) => {
+      const updated = [...prev, item];
+      writeJsonStorage(STORAGE_KEYS.faqs, updated);
+      return updated;
+    });
+    showToast('FAQ baru ditambahkan!');
+  };
+  const handleDeleteFaq = (id) => {
+    setFaqs((prev) => {
+      const updated = prev.filter((x) => x.id !== id);
+      writeJsonStorage(STORAGE_KEYS.faqs, updated);
+      return updated;
+    });
+    showToast('FAQ dihapus.');
+  };
+
+  const handleToggleBookingChecklist = (bookingId, divisionKey) => {
+    setBookings((prev) => {
+      const updated = prev.map((b) => {
+        if (b.id !== bookingId) return b;
+        const current = b.checklist || {};
+        return {
+          ...b,
+          checklist: {
+            ...current,
+            [divisionKey]: !current[divisionKey]
+          }
+        };
+      });
+      writeJsonStorage(STORAGE_KEYS.bookings, updated);
+      return updated;
+    });
+  };
+
+  const handleQuickRecordPayment = (booking) => {
+    setQuickFinanceBookingId(booking.id);
     setActiveAdminPage('finance');
   };
 
+  const handleDeleteBooking = (bookingId) => {
+    setBookings((prev) => {
+      const updated = prev.filter((b) => b.id !== bookingId);
+      writeJsonStorage(STORAGE_KEYS.bookings, updated);
+      return updated;
+    });
+    showToast('Jadwal acara dihapus.');
+  };
+
+  // Financial Report Handlers (Income + Expense)
   const handleAddFinanceEntry = (entry) => {
     setFinanceEntries((prev) => {
       const updated = [entry, ...prev];
       writeJsonStorage(STORAGE_KEYS.finance, updated);
       return updated;
     });
-    if (entry.kebayaId) {
-      setKebayas((prev) => {
-        const updated = prev.map((k) =>
-          k.id === entry.kebayaId ? { ...k, timesRented: (k.timesRented || 0) + 1 } : k
+    if (entry.type === 'income' && entry.packageId) {
+      setPackages((prev) => {
+        const updated = prev.map((p) =>
+          p.id === entry.packageId ? { ...p, timesBooked: (p.timesBooked || 0) + 1 } : p
         );
-        writeJsonStorage(STORAGE_KEYS.kebayas, updated);
+        writeJsonStorage(STORAGE_KEYS.packages, updated);
         return updated;
       });
     }
-    showToast(`Sewa ${entry.itemCode} (Rp${entry.amount.toLocaleString('id-ID')}) tercatat di laporan!`);
+    const label = entry.type === 'expense' ? 'Pengeluaran' : 'Pemasukan';
+    showToast(`${label} Rp${(entry.amount || 0).toLocaleString('id-ID')} tercatat di laporan!`);
   };
 
   const handleDeleteFinanceEntry = (entryId) => {
@@ -357,88 +626,111 @@ export default function App() {
     showToast('Catatan keuangan dihapus.');
   };
 
-  const pricedKebayas = kebayas.filter((k) => (k.rentalPrice || 0) > 0);
-  const startingPrice = pricedKebayas.length
-    ? Math.min(...pricedKebayas.map((k) => k.rentalPrice))
+  const activePublicPackages = packages.filter((p) => p.status !== 'Inactive');
+  const pricedPackages = activePublicPackages.filter((p) => (p.basePrice || 0) > 0);
+  const startingPrice = pricedPackages.length
+    ? Math.min(...pricedPackages.map((p) => p.basePrice))
     : 0;
 
-  const admin1Phone = studioConfig.whatsappNumber || STUDIO_CONFIG.whatsappNumber;
-  const admin2Phone = studioConfig.whatsappNumber2 || STUDIO_CONFIG.whatsappNumber2 || admin1Phone;
-  const admin1Name = studioConfig.admin1Name || 'Admin 1';
-  const admin1Role = studioConfig.admin1Role || 'Pemesanan & Fitting Studio';
-  const admin2Name = studioConfig.admin2Name || 'Admin 2';
-  const admin2Role = studioConfig.admin2Role || 'Sewa Luar Kota & Ekspedisi';
+  const admin1Phone = woConfig.whatsappNumber || WO_CONFIG.whatsappNumber;
+  const admin2Phone = woConfig.whatsappNumber2 || WO_CONFIG.whatsappNumber2 || admin1Phone;
+  const admin1Name = woConfig.admin1Name || 'Admin Planner 1';
+  const admin1Role = woConfig.admin1Role || 'Cek Tanggal & Booking Paket';
+  const admin2Name = woConfig.admin2Name || 'Admin Planner 2';
+  const admin2Role = woConfig.admin2Role || 'Konsultasi Custom & Vendor';
 
   return (
-    <div className="min-h-screen flex flex-col font-sans bg-[#FAF8F6] text-stone-800">
-
+    <div className="min-h-screen flex flex-col font-sans bg-[#FAF8F3] text-stone-800">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-900/90 backdrop-blur-md text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5 text-xs font-semibold border border-white/10">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1C221E]/95 backdrop-blur-md text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5 text-xs font-semibold border border-[#E6D7B9]/30">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* PUBLIC STOREFRONT (WHATSAPP-FIRST SHOWCASE) */}
+      {/* PUBLIC STOREFRONT (WHATSAPP-FIRST & META ADS READY) */}
       {currentMode === 'client' && (
         <>
           <Navbar
             activeTab={activeClientTab}
             activeSection={activeHomeSection}
             onNavigateHomeSection={handleNavigateHomeSection}
+            onOpenTracker={() => {
+              setTrackerInitialCode('');
+              setTrackerOpen(true);
+            }}
             currentMode={currentMode}
             setCurrentMode={setCurrentMode}
-            studioConfig={studioConfig}
+            woConfig={woConfig}
           />
 
           <main className="flex-1">
             {activeClientTab === 'home' && (
               <>
                 <HeroBanner
-                  studioConfig={studioConfig}
-                  kebayasCount={kebayas.length}
+                  woConfig={woConfig}
+                  packagesCount={activePublicPackages.length}
                   startingPrice={startingPrice}
-                  onExploreCatalog={() => handleNavigateHomeSection('koleksi-preview-section', 'koleksi')}
-                  onOpenAppointment={() => setWaPickerContext('general')}
+                  onExploreCatalog={() => handleNavigateHomeSection('paket-preview-section', 'paket')}
+                  onOpenConsultation={() => setWaPickerContext('general')}
                 />
 
                 <RevealOnScroll>
                   <AdvantagesSection
-                    studioConfig={studioConfig}
-                    onOpenAppointment={() => setWaPickerContext('fitting')}
+                    woConfig={woConfig}
+                    onOpenConsultation={() => setWaPickerContext('consultation')}
                   />
                 </RevealOnScroll>
 
                 <RevealOnScroll>
-                  <HowToRentView studioConfig={studioConfig} />
-                </RevealOnScroll>
-
-                <RevealOnScroll>
                   <FeaturedCatalogSection
-                    kebayas={kebayas}
-                    onSelectKebaya={handleSelectKebaya}
+                    packages={activePublicPackages}
+                    onSelectPackage={handleSelectPackage}
                     onOpenFullCatalog={handleOpenFullCatalog}
                   />
                 </RevealOnScroll>
 
                 <RevealOnScroll>
-                  <FaqAndLocationSection studioConfig={studioConfig} />
+                  <PortfolioSection portfolio={portfolio} />
+                </RevealOnScroll>
+
+                <RevealOnScroll>
+                  <VendorAndVenueSection
+                    venues={venues}
+                    vendors={vendors}
+                    attires={attires}
+                    packages={activePublicPackages}
+                    woConfig={woConfig}
+                    onSelectPackage={handleSelectPackage}
+                  />
+                </RevealOnScroll>
+
+                <RevealOnScroll>
+                  <HowToBookView woConfig={woConfig} />
+                </RevealOnScroll>
+
+                <RevealOnScroll>
+                  <FaqAndLocationSection
+                    woConfig={woConfig}
+                    faqs={faqs}
+                    testimonials={testimonials}
+                  />
                 </RevealOnScroll>
               </>
             )}
 
             {activeClientTab === 'catalog' && (
               <CatalogView
-                kebayas={kebayas}
-                onSelectKebaya={handleSelectKebaya}
+                packages={activePublicPackages}
+                onSelectPackage={handleSelectPackage}
                 onBackToHome={() => handleNavigateHomeSection(null, 'hero')}
               />
             )}
           </main>
 
-          <Footer studioConfig={studioConfig} />
-          <FloatingWhatsapp studioConfig={studioConfig} />
+          <Footer woConfig={woConfig} />
+          <FloatingWhatsapp woConfig={woConfig} />
 
           {/* Smooth Back-to-Top Button */}
           <button
@@ -449,7 +741,7 @@ export default function App() {
               animateWindowScrollTo(0, 650);
             }}
             aria-label="Kembali ke atas"
-            className={`fixed bottom-20 right-4 sm:bottom-22 sm:right-6 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur-md border border-[#E5C3CE] text-[#7A1C30] shadow-md hover:bg-[#FAF0F3] flex items-center justify-center transition-all duration-300 cursor-pointer ${
+            className={`fixed bottom-20 right-4 sm:bottom-22 sm:right-6 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur-md border border-[#CBD9CF] text-[#3F5E4D] shadow-md hover:bg-[#EEF3EF] flex items-center justify-center transition-all duration-300 cursor-pointer ${
               showBackToTop
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 translate-y-3 pointer-events-none'
@@ -458,16 +750,41 @@ export default function App() {
             <ArrowUp className="w-4 h-4" />
           </button>
 
-          {/* Product Detail Modal (No calendar, Prominent WA Admin 1 & 2 + Copy Link) */}
-          {detailKebaya && (
+          {/* Package Detail Modal (Pax, Crew, Inclusions, Add-on Simulator, Cek Tanggal & Pengajuan Booking) */}
+          {detailPackage && (
             <ProductDetailModal
-              kebaya={detailKebaya}
-              studioConfig={studioConfig}
-              onClose={handleCloseKebayaDetail}
+              pkg={detailPackage}
+              addons={addons}
+              attires={attires}
+              vendors={vendors}
+              bookings={bookings}
+              woConfig={woConfig}
+              onSubmitBooking={(newBooking) =>
+                handleAddBooking(newBooking, {
+                  incrementBooked: false,
+                  toastText: `Pengajuan ${newBooking.coupleName} (${newBooking.id}) tersimpan & siap dikonfirmasi via WA!`
+                })
+              }
+              onOpenTrackerWithCode={(code) => {
+                setTrackerInitialCode(code);
+                setTrackerOpen(true);
+              }}
+              onClose={handleClosePackageDetail}
             />
           )}
 
-          {/* 2-Admin WhatsApp Chooser Modal (for Hero & Fitting buttons) */}
+          {/* Public Client Booking Tracker Portal */}
+          {trackerOpen && (
+            <ClientTrackerModal
+              bookings={bookings}
+              financeEntries={financeEntries}
+              woConfig={woConfig}
+              initialCode={trackerInitialCode}
+              onClose={() => setTrackerOpen(false)}
+            />
+          )}
+
+          {/* 2-Admin WhatsApp Chooser Modal */}
           {waPickerContext && (
             <div
               onClick={() => setWaPickerContext(null)}
@@ -475,26 +792,26 @@ export default function App() {
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-emerald-200"
+                className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-[#CBD9CF]"
               >
-                <div className="bg-emerald-50 text-emerald-950 border-b border-emerald-200/70 px-5 py-4 flex items-center justify-between">
+                <div className="bg-[#EEF3EF] text-[#1F2421] border-b border-[#CBD9CF] px-5 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <MessageCircle className="w-5 h-5 text-[#1FA855]" />
                     <div>
                       <h3 className="font-serif text-lg font-bold leading-tight">
                         Pilih Admin WhatsApp
                       </h3>
-                      <p className="text-[11px] text-emerald-800/80">
-                        {waPickerContext === 'fitting'
-                          ? 'Jadwalkan fitting studio 1-on-1 bersama admin kami'
-                          : `Hubungi admin ${studioConfig.name} untuk konsultasi & sewa`}
+                      <p className="text-[11px] text-[#3F5E4D]">
+                        {waPickerContext === 'consultation'
+                          ? 'Jadwalkan sesi Free Konsultasi 1-on-1 bersama planner kami'
+                          : `Hubungi tim ${woConfig.name} untuk cek tanggal & paket`}
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setWaPickerContext(null)}
-                    className="p-1.5 rounded-full hover:bg-emerald-100 text-emerald-800 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-full hover:bg-white/70 text-[#3F5E4D] transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -512,7 +829,7 @@ export default function App() {
                       <p className="font-bold text-sm">{admin1Name}</p>
                       <p className="text-[11px] text-emerald-800/85">{admin1Role}</p>
                       <p className="text-[10.5px] font-mono text-emerald-700/80 mt-0.5">
-                        {studioConfig.whatsappDisplay || admin1Phone}
+                        {woConfig.whatsappDisplay || admin1Phone}
                       </p>
                     </div>
                     <span className="w-9 h-9 rounded-full bg-white text-[#1FA855] border border-emerald-200 flex items-center justify-center flex-shrink-0">
@@ -531,7 +848,7 @@ export default function App() {
                       <p className="font-bold text-sm">{admin2Name}</p>
                       <p className="text-[11px] text-emerald-800/85">{admin2Role}</p>
                       <p className="text-[10.5px] font-mono text-emerald-700/80 mt-0.5">
-                        {studioConfig.whatsappDisplay2 || admin2Phone}
+                        {woConfig.whatsappDisplay2 || admin2Phone}
                       </p>
                     </div>
                     <span className="w-9 h-9 rounded-full bg-emerald-50 text-[#1FA855] border border-emerald-200 flex items-center justify-center flex-shrink-0">
@@ -548,61 +865,113 @@ export default function App() {
       {/* ADMIN LOGIN GATE */}
       {currentMode === 'admin' && !isAdminAuthenticated && (
         <AdminLoginView
-          studioConfig={studioConfig}
+          woConfig={woConfig}
           onLoginSuccess={handleAdminLoginSuccess}
           onBackToClient={() => setCurrentMode('client')}
         />
       )}
 
-      {/* STREAMLINED 3-MENU ADMIN BACKOFFICE */}
+      {/* 5-MENU WEDDING ORGANIZER ADMIN BACKOFFICE */}
       {currentMode === 'admin' && isAdminAuthenticated && (
         <AdminLayout
           activePage={activeAdminPage}
           setActivePage={setActiveAdminPage}
           onExitToClient={() => setCurrentMode('client')}
           onLogoutAdmin={handleAdminLogout}
-          studioConfig={studioConfig}
+          woConfig={woConfig}
+          upcomingCount={
+            bookings.filter((b) => b.status === 'DP' || b.status === 'Lunas').length
+          }
         >
           {activeAdminPage === 'dashboard' && (
             <AdminDashboardView
-              kebayas={kebayas}
+              packages={packages}
+              bookings={bookings}
               financeEntries={financeEntries}
-              studioConfig={studioConfig}
+              woConfig={woConfig}
               onNavigate={setActiveAdminPage}
               onOpenPublicWeb={() => setCurrentMode('client')}
             />
           )}
 
-          {activeAdminPage === 'catalog-admin' && (
-            <KebayaCatalogAdmin
-              kebayas={kebayas}
-              onToggleStatus={handleToggleKebayaStatus}
-              onAddKebaya={handleAddKebaya}
-              onUpdateKebaya={handleUpdateKebaya}
-              onDeleteKebaya={handleDeleteKebaya}
-              onQuickRecordRental={handleQuickRecordRental}
+          {activeAdminPage === 'packages' && (
+            <PackageCatalogAdmin
+              packages={packages}
+              addons={addons}
+              onToggleStatus={handleTogglePackageStatus}
+              onAddPackage={handleAddPackage}
+              onUpdatePackage={handleUpdatePackage}
+              onDeletePackage={handleDeletePackage}
+              onAddAddon={handleAddAddon}
+              onUpdateAddon={handleUpdateAddon}
+              onDeleteAddon={handleDeleteAddon}
+              onQuickRecordBooking={handleQuickRecordBooking}
+            />
+          )}
+
+          {activeAdminPage === 'content-cms' && (
+            <ContentDirectoryAdmin
+              portfolio={portfolio}
+              venues={venues}
+              vendors={vendors}
+              attires={attires}
+              testimonials={testimonials}
+              faqs={faqs}
+              packages={packages}
+              onAddPortfolio={handleAddPortfolio}
+              onDeletePortfolio={handleDeletePortfolio}
+              onAddVenue={handleAddVenue}
+              onDeleteVenue={handleDeleteVenue}
+              onAddVendor={handleAddVendor}
+              onDeleteVendor={handleDeleteVendor}
+              onAddAttire={handleAddAttire}
+              onDeleteAttire={handleDeleteAttire}
+              onAddTestimonial={handleAddTestimonial}
+              onDeleteTestimonial={handleDeleteTestimonial}
+              onAddFaq={handleAddFaq}
+              onDeleteFaq={handleDeleteFaq}
+            />
+          )}
+
+          {activeAdminPage === 'bookings' && (
+            <BookingScheduleView
+              key={quickBookingPackageId || 'bookings-view'}
+              bookings={bookings}
+              packages={packages}
+              vendors={vendors}
+              attires={attires}
+              financeEntries={financeEntries}
+              woConfig={woConfig}
+              initialPackageId={quickBookingPackageId}
+              onClearInitialPackage={() => setQuickBookingPackageId(null)}
+              onAddBooking={handleAddBooking}
+              onUpdateBookingStatus={handleUpdateBookingStatus}
+              onUpdateBookingProject={handleUpdateBookingProject}
+              onToggleChecklist={handleToggleBookingChecklist}
+              onQuickRecordPayment={handleQuickRecordPayment}
+              onDeleteBooking={handleDeleteBooking}
             />
           )}
 
           {activeAdminPage === 'finance' && (
             <FinancialReportView
-              key={quickRecordKebayaId || 'finance-view'}
+              key={quickFinanceBookingId || 'finance-view'}
               entries={financeEntries}
-              kebayas={kebayas}
-              studioConfig={studioConfig}
-              initialKebayaId={quickRecordKebayaId}
-              onClearInitialKebaya={() => setQuickRecordKebayaId(null)}
+              packages={packages}
+              bookings={bookings}
+              woConfig={woConfig}
+              initialBookingId={quickFinanceBookingId}
+              onClearInitialBooking={() => setQuickFinanceBookingId(null)}
               onAddEntry={handleAddFinanceEntry}
               onDeleteEntry={handleDeleteFinanceEntry}
-              onNavigateCatalog={() => setActiveAdminPage('catalog-admin')}
             />
           )}
 
           {activeAdminPage === 'settings' && (
             <SettingsView
-              studioConfig={studioConfig}
-              onSaveConfig={handleSaveStudioConfig}
-              onResetConfig={handleResetStudioConfig}
+              woConfig={woConfig}
+              onSaveConfig={handleSaveWoConfig}
+              onResetConfig={handleResetWoConfig}
             />
           )}
         </AdminLayout>
