@@ -1,5 +1,5 @@
-// Data Paket WO, Add-on, Portofolio, Vendor, Venue, Proyek Pernikahan (Checklist, Timeline, Rundown), & Keuangan
-// Pesona Wedding Organizer (@pesonawedding_organizer — One Stop For Your Wedding Solution, Padang)
+// Data Paket WO, Add-on, Portofolio, Vendor, Attire, Venue, Proyek Pernikahan, & Keuangan
+// Dummy Brand: Seruni Wedding Organizer (@seruni.weddingorganizer — One Stop For Your Wedding Solution)
 
 export const PACKAGE_CATEGORIES = [
   "All-In",
@@ -11,7 +11,7 @@ export const PACKAGE_CATEGORIES = [
 
 export const ONE_STOP_DIVISIONS = [
   { key: "dekorasi", label: "Dekorasi & Pelaminan" },
-  { key: "attire", label: "Fitting Wardrobe (@pesona_attire)" },
+  { key: "attire", label: "Fitting Wardrobe (@seruni.attire)" },
   { key: "makeup", label: "Konfirmasi Makeup (MUA)" },
   { key: "catering", label: "Test Food & Menu Catering" },
   { key: "entertainment", label: "Entertainment & MC" },
@@ -24,18 +24,18 @@ export const INITIAL_PORTFOLIO = [
     title: "Grand Baralek Adat Minang Maroon Gold",
     couple: "Caca & Farid",
     category: "Adat Minang",
-    venue: "Adzkia Convention Center (Adzkia CC)",
+    venue: "Grand Convention Hall Padang",
     pax: "600 Pax",
     date: "November 2026",
     image: "/images/qatalog/jbq_02_minang_maroon_couple_studio.jpg",
-    summary: "Pelaminan megah bertema Maroon Gold dengan chandelier kristal, busana @pesona_attire, serta prosesi Tari Pasambahan."
+    summary: "Pelaminan megah bertema Maroon Gold dengan chandelier kristal, busana @seruni.attire, serta prosesi Tari Pasambahan."
   },
   {
     id: "PF-02",
     title: "Romantic Ivory & Blush Akad Reception",
     couple: "Nadia & Farhan",
     category: "Ballroom",
-    venue: "Auditorium UNP Padang",
+    venue: "Grand Ballroom Hotel Padang",
     pax: "500 Pax",
     date: "Oktober 2026",
     image: "/images/qatalog/jbq_01_akad_blush_studio.jpg",
@@ -46,7 +46,7 @@ export const INITIAL_PORTFOLIO = [
     title: "Royal Minang Silver & Velvet Reception",
     couple: "Tiara & Hafiz",
     category: "Adat Minang",
-    venue: "LPMP / BPMP Sumatera Barat",
+    venue: "Auditorium Utama Padang",
     pax: "500 Pax",
     date: "September 2026",
     image: "/images/qatalog/jbq_03_minang_maroon_silver_studio.jpg",
@@ -57,7 +57,7 @@ export const INITIAL_PORTFOLIO = [
     title: "Intimate Botanical Garden Party",
     couple: "Putri & Dimas",
     category: "Garden Party",
-    venue: "Bapelkes Padang",
+    venue: "Botanical Garden & Villa Hall",
     pax: "150 Pax",
     date: "Agustus 2026",
     image: "/images/qatalog/jbq_05_gadih_fuchsia_studio.jpg",
@@ -68,7 +68,7 @@ export const INITIAL_PORTFOLIO = [
     title: "Heritage Black & Gold Ballroom Wedding",
     couple: "Rani & Yoga",
     category: "Ballroom",
-    venue: "Gedung Sapta Marga Padang",
+    venue: "Gedung Serbaguna Pusat Kota",
     pax: "450 Pax",
     date: "Juli 2026",
     image: "/images/qatalog/jbq_11_minang_black_gold_studio.jpg",
@@ -79,7 +79,7 @@ export const INITIAL_PORTFOLIO = [
     title: "Sakral Akad Nikah & Ramah Tamah",
     couple: "Aisyah & Iqbal",
     category: "Akad Nikah",
-    venue: "Gedung SMK 2 Padang",
+    venue: "Function Room & Masjid Padang",
     pax: "120 Pax",
     date: "Juni 2026",
     image: "/images/qatalog/jbq_04_burgundy_detail.jpg",
@@ -90,33 +90,33 @@ export const INITIAL_PORTFOLIO = [
 export const INITIAL_VENDORS = [
   {
     id: "VND-01",
-    name: "Pesona Decoration & Pelaminan",
+    name: "Seruni Decoration & Pelaminan",
     category: "Dekorasi & Pelaminan",
-    instagram: "@pesonawedding_organizer",
+    instagram: "@seruni.weddingorganizer",
     specialty: "Pelaminan Adat Minang, Modern Ballroom, Chandelier & Garden Party",
     status: "In-House"
   },
   {
     id: "VND-02",
-    name: "Pesona Attire Wardrobe",
+    name: "Seruni Attire Wardrobe",
     category: "Wardrobe & Busana",
-    instagram: "@pesona_attire",
+    instagram: "@seruni.attire",
     specialty: "Kebaya Akad, Baju Adat Minang, Suntiang, Songket & Seragam Keluarga",
     status: "In-House"
   },
   {
     id: "VND-03",
-    name: "Pesona Catering Padang",
+    name: "Seruni Catering Padang",
     category: "Catering",
-    instagram: "@pesonawedding_organizer",
+    instagram: "@seruni.weddingorganizer",
     specialty: "Prasmanan Khas Minang & Nusantara, Stall Gubukan, & VIP Table Service",
     status: "In-House"
   },
   {
     id: "VND-04",
-    name: "Lany Pertiwi & Partner MUA",
+    name: "Kirana Bridal & Partner MUA",
     category: "Makeup Artist (MUA)",
-    instagram: "@lanypertiwi.mua",
+    instagram: "@kirana.bridalmua",
     specialty: "Flawless Bridal Makeup, Adat Minang Suntiang, & Retouch Resepsi",
     status: "Partner Resmi"
   },
@@ -124,7 +124,7 @@ export const INITIAL_VENDORS = [
     id: "VND-05",
     name: "Harmoni Padang Entertainment",
     category: "Entertainment & MC",
-    instagram: "@pesonawedding_organizer",
+    instagram: "@harmoni.entertainment",
     specialty: "MC Bilingual/Adat, Acoustic Band, Tari Pasambahan & Gandang Tambua",
     status: "Partner Resmi"
   },
@@ -132,7 +132,7 @@ export const INITIAL_VENDORS = [
     id: "VND-06",
     name: "Lensa Kinanti Cinema & Photo",
     category: "Dokumentasi",
-    instagram: "@pesonawedding_organizer",
+    instagram: "@lensakinanti.photo",
     specialty: "Fotografi Editorial, Video Sinematik, Same Day Edit (SDE) & Photobooth 360",
     status: "Partner Resmi"
   }
@@ -198,8 +198,8 @@ export const INITIAL_ATTIRES = [
 export const INITIAL_VENUES = [
   {
     id: "VEN-01",
-    name: "Adzkia Convention Center (Adzkia CC)",
-    area: "Tarandam / Padang Timur",
+    name: "Grand Convention Hall Padang",
+    area: "Padang Timur / Pusat Kota",
     capacity: "500 – 1.000 Pax",
     type: "Indoor Convention Hall",
     recommendedPackage: "WO-01",
@@ -208,8 +208,8 @@ export const INITIAL_VENUES = [
   },
   {
     id: "VEN-02",
-    name: "Auditorium UNP & LPMP Sumbar",
-    area: "Air Tawar, Padang Utara",
+    name: "Auditorium Utama & Ballroom",
+    area: "Padang Utara",
     capacity: "600 – 1.200 Pax",
     type: "Grand Auditorium",
     recommendedPackage: "WO-02",
@@ -218,8 +218,8 @@ export const INITIAL_VENUES = [
   },
   {
     id: "VEN-03",
-    name: "Gedung SMK 2 & Gedung Sapta Marga",
-    area: "Padang Barat / Pusat Kota",
+    name: "Gedung Serbaguna Pusat Kota",
+    area: "Padang Barat",
     capacity: "350 – 600 Pax",
     type: "Gedung Serbaguna",
     recommendedPackage: "WO-03",
@@ -228,7 +228,7 @@ export const INITIAL_VENUES = [
   },
   {
     id: "VEN-04",
-    name: "Bapelkes Padang & Garden Venue",
+    name: "Botanical Garden & Villa Hall",
     area: "Gunung Pangilun, Padang",
     capacity: "100 – 300 Pax",
     type: "Hall & Semi-Outdoor Garden",
@@ -242,7 +242,7 @@ export const INITIAL_PACKAGES = [
   {
     id: "WO-01",
     code: "WO-01",
-    name: "All-In Adzkia CC — One Stop Wedding",
+    name: "Signature All-In Ballroom — One Stop Wedding",
     category: "All-In",
     paxLabel: "500 Pax",
     paxCount: 500,
@@ -254,12 +254,12 @@ export const INITIAL_PACKAGES = [
     isNew: false,
     timesBooked: 26,
     description:
-      "Paket One Stop Wedding Solution paling diminati untuk resepsi di Gedung Adzkia Convention Center (Adzkia CC) atau ballroom setara di Padang. Sudah mencakup Dekorasi & Pelaminan mewah, Wardrobe @pesona_attire, Makeup, Catering prasmanan 500 pax, Entertainment, Dokumentasi, dan 10 Crew WO.",
+      "Paket One Stop Wedding Solution paling diminati untuk resepsi gedung atau ballroom hotel di Padang. Sudah mencakup Dekorasi & Pelaminan mewah, Wardrobe @seruni.attire, Makeup, Catering prasmanan 500 pax, Entertainment, Dokumentasi, dan 10 Crew WO.",
     inclusions: [
       {
         group: "Tim WO",
         items: [
-          "10 Crew Pesona WO Profesional (Project Officer, Stage Manager, PIC Pengantin, VIP & Lapangan)",
+          "10 Crew Seruni WO Profesional (Project Officer, Stage Manager, PIC Pengantin, VIP & Lapangan)",
           "Full Planning, Buku Panduan Acara, & 1x Technical Meeting Bersama Keluarga & Vendor"
         ]
       },
@@ -271,10 +271,10 @@ export const INITIAL_PACKAGES = [
         ]
       },
       {
-        group: "Wardrobe (@pesona_attire) & Makeup",
+        group: "Wardrobe (@seruni.attire) & Makeup",
         items: [
           "Makeup & Retouch Pengantin (Akad + Resepsi)",
-          "2 Pasang Busana Eksklusif koleksi @pesona_attire + Busana 2 Pasang Orang Tua",
+          "2 Pasang Busana Eksklusif koleksi @seruni.attire + Busana 2 Pasang Orang Tua",
           "Busana & Makeup 4 Penerima Tamu / Bridesmaid"
         ]
       },
@@ -310,7 +310,7 @@ export const INITIAL_PACKAGES = [
   {
     id: "WO-02",
     code: "WO-02",
-    name: "Royal Baralek Auditorium UNP / LPMP",
+    name: "Royal Baralek Adat Minang Grand Auditorium",
     category: "Adat/Tradisional",
     paxLabel: "600 Pax",
     paxCount: 600,
@@ -322,12 +322,12 @@ export const INITIAL_PACKAGES = [
     isNew: true,
     timesBooked: 21,
     description:
-      "Paket unggulan untuk baralek skala besar di Auditorium UNP, LPMP, atau gedung konvensi Padang. Memadukan keagungan prosesi adat Minangkabau (Suntiang/Tikuluak, Tari Pasambahan, Arak-arakan) dengan catering, dekorasi chandelier megah, dan rundown disiplin.",
+      "Paket unggulan untuk baralek skala besar di gedung auditorium atau konvensi Padang. Memadukan keagungan prosesi adat Minangkabau (Suntiang/Tikuluak, Tari Pasambahan, Arak-arakan) dengan catering, dekorasi chandelier megah, dan rundown disiplin.",
     inclusions: [
       {
         group: "Tim WO",
         items: [
-          "12 Crew Pesona WO Berpengalaman Prosesi Adat Minang & Protokol Niniak Mamak",
+          "12 Crew Seruni WO Berpengalaman Prosesi Adat Minang & Protokol Niniak Mamak",
           "Penyusunan Master Rundown Adat & Technical Meeting Keluarga"
         ]
       },
@@ -339,10 +339,10 @@ export const INITIAL_PACKAGES = [
         ]
       },
       {
-        group: "Wardrobe (@pesona_attire) & Makeup",
+        group: "Wardrobe (@seruni.attire) & Makeup",
         items: [
           "Makeup Anak Daro & Suntiang / Tikuluak Tradisional",
-          "Busana Adat Minang Beludru & Songket Couple (@pesona_attire) + 2 Pasang Orang Tua",
+          "Busana Adat Minang Beludru & Songket Couple (@seruni.attire) + 2 Pasang Orang Tua",
           "Busana 6 Pasang Bundo Kanduang / Pendamping Keluarga"
         ]
       },
@@ -375,7 +375,7 @@ export const INITIAL_PACKAGES = [
   {
     id: "WO-03",
     code: "WO-03",
-    name: "Paket Gedung SMK 2 / Sapta Marga Complete",
+    name: "Paket Gedung Serbaguna Complete",
     category: "All-In",
     paxLabel: "400 Pax",
     paxCount: 400,
@@ -387,12 +387,12 @@ export const INITIAL_PACKAGES = [
     isNew: false,
     timesBooked: 19,
     description:
-      "Solusi praktis dan hemat untuk resepsi di Gedung SMK 2, Gedung Sapta Marga, atau hall sekelasnya di Kota Padang. Seluruh kebutuhan mulai dari dekorasi, busana @pesona_attire, makeup, catering 400 pax, hingga hiburan ditangani dalam satu pintu.",
+      "Solusi praktis dan hemat untuk resepsi di gedung serbaguna atau hall pilihan di Kota Padang. Seluruh kebutuhan mulai dari dekorasi, busana @seruni.attire, makeup, catering 400 pax, hingga hiburan ditangani dalam satu pintu.",
     inclusions: [
       {
         group: "Tim WO",
         items: [
-          "8 Crew Pesona WO Berseragam Lengkap dengan HT",
+          "8 Crew Seruni WO Berseragam Lengkap dengan HT",
           "Koordinasi Persiapan H-30, Technical Meeting, & Timekeeper Hari-H"
         ]
       },
@@ -404,9 +404,9 @@ export const INITIAL_PACKAGES = [
         ]
       },
       {
-        group: "Wardrobe (@pesona_attire) & Makeup",
+        group: "Wardrobe (@seruni.attire) & Makeup",
         items: [
-          "Makeup Pengantin + Retouch + 2 Pasang Busana Pengantin (@pesona_attire)",
+          "Makeup Pengantin + Retouch + 2 Pasang Busana Pengantin (@seruni.attire)",
           "Busana 2 Pasang Orang Tua + 2 Penerima Tamu"
         ]
       },
@@ -439,24 +439,24 @@ export const INITIAL_PACKAGES = [
   {
     id: "WO-04",
     code: "WO-04",
-    name: "Intimate Garden Party & Bapelkes",
+    name: "Intimate Botanical Garden & Villa Party",
     category: "Intimate",
     paxLabel: "150 Pax",
     paxCount: 150,
     crewCount: 6,
-    eventScope: "Akad & Intimate Garden Party / Venue Bapelkes",
+    eventScope: "Akad & Intimate Garden Party / Villa Venue",
     basePrice: 36500000,
     status: "Available",
     isBestSeller: false,
     isNew: true,
     timesBooked: 14,
     description:
-      "Konsep pernikahan hangat & estetik bernuansa outdoor garden party atau hall Bapelkes Padang untuk 150 tamu terdekat. Dilengkapi dekorasi floral segar, warm lighting, wardrobe @pesona_attire, catering intimate, dan live acoustic.",
+      "Konsep pernikahan hangat & estetik bernuansa outdoor garden party atau villa hall untuk 150 tamu terdekat. Dilengkapi dekorasi floral segar, warm lighting, wardrobe @seruni.attire, catering intimate, dan live acoustic.",
     inclusions: [
       {
         group: "Tim WO",
         items: [
-          "6 Crew Pesona WO + Manajemen RSVP Tamu & Seating Arrangement",
+          "6 Crew Seruni WO + Manajemen RSVP Tamu & Seating Arrangement",
           "Technical Meeting & Final Checklist"
         ]
       },
@@ -468,9 +468,9 @@ export const INITIAL_PACKAGES = [
         ]
       },
       {
-        group: "Wardrobe (@pesona_attire) & Makeup",
+        group: "Wardrobe (@seruni.attire) & Makeup",
         items: [
-          "Makeup Flawless Pengantin + 1 Pasang Kebaya Modern / Gown Ivory (@pesona_attire)"
+          "Makeup Flawless Pengantin + 1 Pasang Kebaya Modern / Gown Ivory (@seruni.attire)"
         ]
       },
       {
@@ -513,12 +513,12 @@ export const INITIAL_PACKAGES = [
     isNew: false,
     timesBooked: 22,
     description:
-      "Paket khusus prosesi akad nikah yang khidmat dan tertata rapi di masjid, rumah, atau function room. Sudah termasuk dekorasi meja akad, busana akad @pesona_attire, makeup, snack/nasi kotak 100 pax, dokumentasi, dan 5 crew WO.",
+      "Paket khusus prosesi akad nikah yang khidmat dan tertata rapi di masjid, rumah, atau function room. Sudah termasuk dekorasi meja akad, busana akad @seruni.attire, makeup, snack/nasi kotak 100 pax, dokumentasi, dan 5 crew WO.",
     inclusions: [
       {
         group: "Tim WO",
         items: [
-          "5 Crew Pesona WO (Koordinasi KUA/Penghulu, Saksi, Mahar & Seserahan)",
+          "5 Crew Seruni WO (Koordinasi KUA/Penghulu, Saksi, Mahar & Seserahan)",
           "Briefing Keluarga Inti & Rundown Akad"
         ]
       },
@@ -529,9 +529,9 @@ export const INITIAL_PACKAGES = [
         ]
       },
       {
-        group: "Wardrobe (@pesona_attire) & Makeup",
+        group: "Wardrobe (@seruni.attire) & Makeup",
         items: [
-          "Makeup Akad Pengantin + 1 Pasang Busana Akad Couple koleksi @pesona_attire"
+          "Makeup Akad Pengantin + 1 Pasang Busana Akad Couple koleksi @seruni.attire"
         ]
       },
       {
@@ -574,12 +574,12 @@ export const INITIAL_PACKAGES = [
     isNew: false,
     timesBooked: 31,
     description:
-      "Sudah memiliki vendor dekorasi, catering, atau dokumentasi pilihan sendiri? Serahkan seluruh penyusunan rundown, Technical Meeting, pengawasan porsi catering, hingga eksekusi lapangan Hari-H kepada tim profesional Pesona WO.",
+      "Sudah memiliki vendor dekorasi, catering, atau dokumentasi pilihan sendiri? Serahkan seluruh penyusunan rundown, Technical Meeting, pengawasan porsi catering, hingga eksekusi lapangan Hari-H kepada tim profesional Seruni WO.",
     inclusions: [
       {
         group: "Tim WO",
         items: [
-          "8 Crew Pesona WO Berseragam Lengkap dengan HT (Handy Talky)",
+          "8 Crew Seruni WO Berseragam Lengkap dengan HT (Handy Talky)",
           "Pendampingan H-30, Audit Kontrak Vendor, & 1x Technical Meeting",
           "Master Rundown, Cue Card MC, Handling Kotak Ampau & Buku Tamu"
         ]
@@ -591,9 +591,9 @@ export const INITIAL_PACKAGES = [
         ]
       },
       {
-        group: "Wardrobe (@pesona_attire) & Makeup",
+        group: "Wardrobe (@seruni.attire) & Makeup",
         items: [
-          "Pengaturan Call-Time MUA, Retouch, & Pendampingan Ganti Busana (Bisa tambah sewa @pesona_attire)"
+          "Pengaturan Call-Time MUA, Retouch, & Pendampingan Ganti Busana (Bisa tambah sewa @seruni.attire)"
         ]
       },
       {
@@ -632,9 +632,9 @@ export const INITIAL_ADDONS = [
   },
   {
     id: "ADD-02",
-    name: "Upgrade Wardrobe Keluarga (@pesona_attire — 4 Pasang)",
+    name: "Upgrade Wardrobe Keluarga (@seruni.attire — 4 Pasang)",
     price: 3500000,
-    description: "Tambahan sewa seragam kebaya / beskap keluarga dari koleksi @pesona_attire."
+    description: "Tambahan sewa seragam kebaya / beskap keluarga dari koleksi @seruni.attire."
   },
   {
     id: "ADD-03",
@@ -658,7 +658,7 @@ export const INITIAL_ADDONS = [
     id: "ADD-06",
     name: "Handling Malam Bainai / Pengajian (H-1)",
     price: 2750000,
-    description: "4 Crew Pesona WO + penyusunan rundown khusus acara H-1 di rumah."
+    description: "4 Crew Seruni WO + penyusunan rundown khusus acara H-1 di rumah."
   }
 ];
 
@@ -666,7 +666,7 @@ export function createDefaultProjectTimeline() {
   return [
     { id: "TL-1", phase: "H-90", title: "Lock Date, DP & Konsep Tema Acara", pic: "Project Officer", status: "Selesai" },
     { id: "TL-2", phase: "H-60", title: "Survei Venue & Finalisasi Layout Dekorasi", pic: "Tim Dekorasi", status: "Berjalan" },
-    { id: "TL-3", phase: "H-30", title: "Fitting Busana (@pesona_attire) & Test Food Catering", pic: "PIC Wardrobe & Catering", status: "Belum" },
+    { id: "TL-3", phase: "H-30", title: "Fitting Busana (@seruni.attire) & Test Food Catering", pic: "PIC Wardrobe & Catering", status: "Belum" },
     { id: "TL-4", phase: "H-14", title: "Technical Meeting All Vendor & Pelunasan Akhir", pic: "Project Officer", status: "Belum" },
     { id: "TL-5", phase: "H-1", title: "Loading Dekorasi, Cek Sound & Gladi Bersih", pic: "Stage Manager", status: "Belum" },
     { id: "TL-6", phase: "Hari-H", title: "Eksekusi Akad, Prosesi Adat & Resepsi", pic: "All Crew WO", status: "Belum" }
@@ -685,9 +685,9 @@ export function createDefaultProjectRundown() {
 }
 
 export function createDefaultProjectVendors(prefs = {}) {
-  const attireChoice = prefs.attireName || 'Menunggu Fitting @pesona_attire';
+  const attireChoice = prefs.attireName || 'Menunggu Fitting @seruni.attire';
   const attireSource = prefs.attireSource || 'In-House';
-  const muaChoice = prefs.muaName || 'Lany Pertiwi & Partner MUA';
+  const muaChoice = prefs.muaName || 'Kirana Bridal & Partner MUA';
   const muaSource = prefs.muaSource || 'Partner WO';
   const photoChoice = prefs.photoName || 'Lensa Kinanti Cinema & Photo';
   const photoSource = prefs.photoSource || 'Partner WO';
@@ -696,18 +696,18 @@ export function createDefaultProjectVendors(prefs = {}) {
     {
       id: 'PV-1',
       division: 'Dekorasi & Pelaminan',
-      vendorName: 'Pesona Decoration & Pelaminan',
+      vendorName: 'Seruni Decoration & Pelaminan',
       source: 'In-House',
-      contact: '6282384046861',
+      contact: '6281200001101',
       status: 'Belum',
       note: 'Layout pelaminan & bunga segar'
     },
     {
       id: 'PV-2',
-      division: 'Wardrobe (@pesona_attire)',
+      division: 'Wardrobe (@seruni.attire)',
       vendorName: attireChoice,
       source: attireSource,
-      contact: '6282384046861',
+      contact: '6281200001101',
       status: 'Belum',
       note: 'Busana pengantin & keluarga'
     },
@@ -732,9 +732,9 @@ export function createDefaultProjectVendors(prefs = {}) {
     {
       id: 'PV-5',
       division: 'Catering',
-      vendorName: 'Pesona Catering Padang',
+      vendorName: 'Seruni Catering Padang',
       source: 'In-House',
-      contact: '6282384046861',
+      contact: '6281200001101',
       status: 'Belum',
       note: 'Prasmanan & gubukan sesuai pax'
     },
@@ -753,7 +753,7 @@ export function createDefaultProjectVendors(prefs = {}) {
 export function createDefaultProjectTasks() {
   return [
     { id: "TSK-1", title: "Finalisasi desain pelaminan 3D & warna bunga", division: "Dekorasi", pic: "Tim Dekor", done: false },
-    { id: "TSK-2", title: "Fitting kebaya/busana adat pengantin & orang tua", division: "Wardrobe", pic: "Tim @pesona_attire", done: false },
+    { id: "TSK-2", title: "Fitting kebaya/busana adat pengantin & orang tua", division: "Wardrobe", pic: "Tim @seruni.attire", done: false },
     { id: "TSK-3", title: "Konfirmasi jadwal call-time MUA & retouch", division: "Makeup", pic: "PIC Pengantin", done: false },
     { id: "TSK-4", title: "Test food & kunci daftar menu prasmanan + gubukan", division: "Catering", pic: "PIC Catering", done: false },
     { id: "TSK-5", title: "Konfirmasi playlist band, MC, & Tari Pasambahan", division: "Entertainment", pic: "Stage Manager", done: false },
@@ -768,11 +768,11 @@ export const INITIAL_BOOKINGS = [
     eventDate: "2026-12-19",
     packageId: "WO-01",
     packageCode: "WO-01",
-    packageName: "All-In Adzkia CC — One Stop Wedding",
-    venue: "Adzkia Convention Center (Adzkia CC), Padang",
+    packageName: "Signature All-In Ballroom — One Stop Wedding",
+    venue: "Grand Convention Hall Padang",
     clientWhatsapp: "6281267891101",
     status: "Lunas",
-    projectOfficer: "Sri Ayu Andhini",
+    projectOfficer: "Nadia Kusuma",
     totalContract: 82000000,
     notes: "Tema Champagne & Ivory, tambahan Photobooth 360.",
     checklist: {
@@ -785,27 +785,27 @@ export const INITIAL_BOOKINGS = [
     },
     tasks: [
       { id: "TSK-1", title: "Finalisasi desain pelaminan 10m & chandelier", division: "Dekorasi", pic: "Tim Dekor", done: true },
-      { id: "TSK-2", title: "Fitting 2 pasang busana @pesona_attire & orang tua", division: "Wardrobe", pic: "Tim Attire", done: true },
+      { id: "TSK-2", title: "Fitting 2 pasang busana @seruni.attire & orang tua", division: "Wardrobe", pic: "Tim Attire", done: true },
       { id: "TSK-3", title: "Konfirmasi call-time MUA jam 05.00 WIB", division: "Makeup", pic: "PIC Pengantin", done: true },
       { id: "TSK-4", title: "Test food 500 pax & 2 gubukan (Sate + Bakso)", division: "Catering", pic: "PIC Catering", done: true },
-      { id: "TSK-5", title: "Technical Meeting bersama keluarga & all vendor", division: "Tim WO", pic: "Andhini", done: true },
-      { id: "TSK-6", title: "Loading dekorasi & gladi bersih H-1 di Adzkia CC", division: "Tim WO", pic: "Stage Manager", done: false }
+      { id: "TSK-5", title: "Technical Meeting bersama keluarga & all vendor", division: "Tim WO", pic: "Nadia Kusuma", done: true },
+      { id: "TSK-6", title: "Loading dekorasi & gladi bersih H-1 di Convention Hall", division: "Tim WO", pic: "Stage Manager", done: false }
     ],
     timeline: [
-      { id: "TL-1", phase: "H-90", title: "Lock Date, DP & Konsep Tema Champagne-Ivory", pic: "Andhini (PO)", status: "Selesai" },
-      { id: "TL-2", phase: "H-60", title: "Survei Adzkia CC & Layout Pelaminan 10m", pic: "Tim Dekorasi", status: "Selesai" },
-      { id: "TL-3", phase: "H-30", title: "Fitting @pesona_attire & Test Food 500 Pax", pic: "PIC Attire & Catering", status: "Selesai" },
-      { id: "TL-4", phase: "H-14", title: "Technical Meeting All Vendor & Pelunasan Akhir", pic: "Andhini (PO)", status: "Selesai" },
-      { id: "TL-5", phase: "H-1", title: "Loading Dekorasi & Gladi Bersih Adzkia CC", pic: "Stage Manager", status: "Berjalan" },
-      { id: "TL-6", phase: "Hari-H", title: "Eksekusi Akad & Resepsi Adzkia CC", pic: "10 Crew Pesona WO", status: "Belum" }
+      { id: "TL-1", phase: "H-90", title: "Lock Date, DP & Konsep Tema Champagne-Ivory", pic: "Nadia Kusuma (PO)", status: "Selesai" },
+      { id: "TL-2", phase: "H-60", title: "Survei Convention Hall & Layout Pelaminan 10m", pic: "Tim Dekorasi", status: "Selesai" },
+      { id: "TL-3", phase: "H-30", title: "Fitting @seruni.attire & Test Food 500 Pax", pic: "PIC Attire & Catering", status: "Selesai" },
+      { id: "TL-4", phase: "H-14", title: "Technical Meeting All Vendor & Pelunasan Akhir", pic: "Nadia Kusuma (PO)", status: "Selesai" },
+      { id: "TL-5", phase: "H-1", title: "Loading Dekorasi & Gladi Bersih Venue", pic: "Stage Manager", status: "Berjalan" },
+      { id: "TL-6", phase: "Hari-H", title: "Eksekusi Akad & Resepsi Ballroom", pic: "10 Crew Seruni WO", status: "Belum" }
     ],
     assignedVendors: [
-      { id: "PV-1", division: "Dekorasi & Pelaminan", vendorName: "Pesona Decoration (Pelaminan 10m Champagne)", source: "In-House", contact: "6282384046861", status: "Confirmed", note: "Chandelier + fresh flower" },
-      { id: "PV-2", division: "Wardrobe (@pesona_attire)", vendorName: "ATR-01 — Couple Akad Blush & Beskap Ivory", source: "In-House", contact: "6282384046861", status: "Confirmed", note: "Sudah fitting akhir" },
-      { id: "PV-3", division: "Makeup Artist (MUA)", vendorName: "Lany Pertiwi & Partner MUA", source: "Partner WO", contact: "6282384046861", status: "Confirmed", note: "Call-time 05.00 WIB" },
-      { id: "PV-4", division: "Dokumentasi (Foto & Video)", vendorName: "Lensa Kinanti Cinema & Photo", source: "Partner WO", contact: "6282384046861", status: "Confirmed", note: "2 Foto + 2 Video + Photobooth 360" },
-      { id: "PV-5", division: "Catering", vendorName: "Pesona Catering Padang (500 Pax)", source: "In-House", contact: "6282384046861", status: "Confirmed", note: "2 stall gubukan (Sate & Bakso)" },
-      { id: "PV-6", division: "Entertainment & MC", vendorName: "Harmoni Padang Entertainment", source: "Partner WO", contact: "6282384046861", status: "Confirmed", note: "MC Bilingual + Acoustic Band" }
+      { id: "PV-1", division: "Dekorasi & Pelaminan", vendorName: "Seruni Decoration (Pelaminan 10m Champagne)", source: "In-House", contact: "6281200001101", status: "Confirmed", note: "Chandelier + fresh flower" },
+      { id: "PV-2", division: "Wardrobe (@seruni.attire)", vendorName: "ATR-01 — Couple Akad Blush & Beskap Ivory", source: "In-House", contact: "6281200001101", status: "Confirmed", note: "Sudah fitting akhir" },
+      { id: "PV-3", division: "Makeup Artist (MUA)", vendorName: "Kirana Bridal & Partner MUA", source: "Partner WO", contact: "6281200001102", status: "Confirmed", note: "Call-time 05.00 WIB" },
+      { id: "PV-4", division: "Dokumentasi (Foto & Video)", vendorName: "Lensa Kinanti Cinema & Photo", source: "Partner WO", contact: "6281200001102", status: "Confirmed", note: "2 Foto + 2 Video + Photobooth 360" },
+      { id: "PV-5", division: "Catering", vendorName: "Seruni Catering Padang (500 Pax)", source: "In-House", contact: "6281200001101", status: "Confirmed", note: "2 stall gubukan (Sate & Bakso)" },
+      { id: "PV-6", division: "Entertainment & MC", vendorName: "Harmoni Padang Entertainment", source: "Partner WO", contact: "6281200001102", status: "Confirmed", note: "MC Bilingual + Acoustic Band" }
     ],
     rundown: createDefaultProjectRundown()
   },
@@ -815,13 +815,13 @@ export const INITIAL_BOOKINGS = [
     eventDate: "2026-12-26",
     packageId: "WO-02",
     packageCode: "WO-02",
-    packageName: "Royal Baralek Auditorium UNP / LPMP",
-    venue: "Auditorium UNP, Padang",
+    packageName: "Royal Baralek Adat Minang Grand Auditorium",
+    venue: "Auditorium Utama Padang",
     clientWhatsapp: "6281374552202",
     status: "DP",
-    projectOfficer: "Rahma (Senior Planner)",
+    projectOfficer: "Rania Putri (Senior Planner)",
     totalContract: 91500000,
-    notes: "Suntiang Maroon Gold (@pesona_attire), tambahan Live Streaming. TM 18 Des 2026.",
+    notes: "Suntiang Maroon Gold (@seruni.attire), tambahan Live Streaming. TM 18 Des 2026.",
     checklist: {
       dekorasi: true,
       attire: true,
@@ -832,26 +832,26 @@ export const INITIAL_BOOKINGS = [
     },
     tasks: [
       { id: "TSK-1", title: "Approval pelaminan Adat Minang Maroon Gold 12m", division: "Dekorasi", pic: "Tim Dekor", done: true },
-      { id: "TSK-2", title: "Fitting busana anak daro, marapulai & 6 pasang bundo kanduang", division: "Wardrobe", pic: "Tim @pesona_attire", done: true },
+      { id: "TSK-2", title: "Fitting busana anak daro, marapulai & 6 pasang bundo kanduang", division: "Wardrobe", pic: "Tim @seruni.attire", done: true },
       { id: "TSK-3", title: "Konfirmasi jadwal test food 600 pax menu Minang", division: "Catering", pic: "PIC Catering", done: false },
       { id: "TSK-4", title: "Konfirmasi tim Tari Pasambahan & Gandang Tambua", division: "Entertainment", pic: "Stage Manager", done: true },
-      { id: "TSK-5", title: "Technical Meeting & koordinasi Niniak Mamak (18 Des)", division: "Tim WO", pic: "Rahma", done: false }
+      { id: "TSK-5", title: "Technical Meeting & koordinasi Niniak Mamak (18 Des)", division: "Tim WO", pic: "Rania Putri", done: false }
     ],
     timeline: [
-      { id: "TL-1", phase: "H-90", title: "Lock Date & DP 30% Auditorium UNP", pic: "Rahma (PO)", status: "Selesai" },
+      { id: "TL-1", phase: "H-90", title: "Lock Date & DP 30% Auditorium Utama", pic: "Rania Putri (PO)", status: "Selesai" },
       { id: "TL-2", phase: "H-60", title: "Layout Pelaminan & Protokol Niniak Mamak", pic: "Tim Dekorasi", status: "Selesai" },
-      { id: "TL-3", phase: "H-30", title: "Fitting @pesona_attire & Test Food 600 Pax", pic: "PIC Wardrobe & Catering", status: "Berjalan" },
-      { id: "TL-4", phase: "H-14", title: "Technical Meeting (18 Des) & Pelunasan Akhir", pic: "Rahma (PO)", status: "Belum" },
-      { id: "TL-5", phase: "H-1", title: "Loading Dekorasi & Cek Sound Auditorium UNP", pic: "Stage Manager", status: "Belum" },
-      { id: "TL-6", phase: "Hari-H", title: "Eksekusi Akad, Arak-arakan & Baralek Gadang", pic: "12 Crew Pesona WO", status: "Belum" }
+      { id: "TL-3", phase: "H-30", title: "Fitting @seruni.attire & Test Food 600 Pax", pic: "PIC Wardrobe & Catering", status: "Berjalan" },
+      { id: "TL-4", phase: "H-14", title: "Technical Meeting (18 Des) & Pelunasan Akhir", pic: "Rania Putri (PO)", status: "Belum" },
+      { id: "TL-5", phase: "H-1", title: "Loading Dekorasi & Cek Sound Auditorium", pic: "Stage Manager", status: "Belum" },
+      { id: "TL-6", phase: "Hari-H", title: "Eksekusi Akad, Arak-arakan & Baralek Gadang", pic: "12 Crew Seruni WO", status: "Belum" }
     ],
     assignedVendors: [
-      { id: "PV-1", division: "Dekorasi & Pelaminan", vendorName: "Pesona Decoration (Adat Minang 12m)", source: "In-House", contact: "6282384046861", status: "Confirmed", note: "Maroon Gold + Gonjong" },
-      { id: "PV-2", division: "Wardrobe (@pesona_attire)", vendorName: "ATR-02 — Couple Adat Minang Maroon Gold", source: "In-House", contact: "6282384046861", status: "Confirmed", note: "Termasuk 6 pasang Bundo Kanduang" },
-      { id: "PV-3", division: "Makeup Artist (MUA)", vendorName: "Lany Pertiwi & Partner MUA", source: "Partner WO", contact: "6282384046861", status: "DP Vendor", note: "Suntiang tradisional + retouch" },
+      { id: "PV-1", division: "Dekorasi & Pelaminan", vendorName: "Seruni Decoration (Adat Minang 12m)", source: "In-House", contact: "6281200001101", status: "Confirmed", note: "Maroon Gold + Gonjong" },
+      { id: "PV-2", division: "Wardrobe (@seruni.attire)", vendorName: "ATR-02 — Couple Adat Minang Maroon Gold", source: "In-House", contact: "6281200001101", status: "Confirmed", note: "Termasuk 6 pasang Bundo Kanduang" },
+      { id: "PV-3", division: "Makeup Artist (MUA)", vendorName: "Kirana Bridal & Partner MUA", source: "Partner WO", contact: "6281200001102", status: "DP Vendor", note: "Suntiang tradisional + retouch" },
       { id: "PV-4", division: "Dokumentasi (Foto & Video)", vendorName: "Studio Foto Pilihan Klien (Vendor Luar)", source: "Vendor Luar Klien", contact: "6281374552202", status: "Confirmed", note: "Sudah masuk grup koordinasi TM 18 Des" },
-      { id: "PV-5", division: "Catering", vendorName: "Pesona Catering Padang (600 Pax)", source: "In-House", contact: "6282384046861", status: "DP Vendor", note: "Menunggu jadwal test food" },
-      { id: "PV-6", division: "Entertainment & MC", vendorName: "Harmoni Padang (Tari Pasambahan & Tambua)", source: "Partner WO", contact: "6282384046861", status: "Confirmed", note: "Tim tari & MC Adat" }
+      { id: "PV-5", division: "Catering", vendorName: "Seruni Catering Padang (600 Pax)", source: "In-House", contact: "6281200001101", status: "DP Vendor", note: "Menunggu jadwal test food" },
+      { id: "PV-6", division: "Entertainment & MC", vendorName: "Harmoni Padang (Tari Pasambahan & Tambua)", source: "Partner WO", contact: "6281200001102", status: "Confirmed", note: "Tim tari & MC Adat" }
     ],
     rundown: createDefaultProjectRundown()
   },
@@ -861,11 +861,11 @@ export const INITIAL_BOOKINGS = [
     eventDate: "2027-01-09",
     packageId: "WO-04",
     packageCode: "WO-04",
-    packageName: "Intimate Garden Party & Bapelkes",
-    venue: "Bapelkes Padang Garden Hall",
+    packageName: "Intimate Botanical Garden & Villa Party",
+    venue: "Botanical Garden & Villa Hall",
     clientWhatsapp: "6285263119903",
     status: "DP",
-    projectOfficer: "Sri Ayu Andhini",
+    projectOfficer: "Nadia Kusuma",
     totalContract: 36500000,
     notes: "150 tamu undangan, konsep garden party sage-ivory.",
     checklist: {
@@ -887,8 +887,8 @@ export const INITIAL_BOOKINGS = [
     eventDate: "2027-01-24",
     packageId: "WO-03",
     packageCode: "WO-03",
-    packageName: "Paket Gedung SMK 2 / Sapta Marga Complete",
-    venue: "Gedung SMK 2 Padang",
+    packageName: "Paket Gedung Serbaguna Complete",
+    venue: "Gedung Serbaguna Pusat Kota",
     clientWhatsapp: "6282170084404",
     status: "Prospek",
     projectOfficer: "Tim Planner",
@@ -917,7 +917,7 @@ export const INITIAL_BOOKINGS = [
     venue: "Masjid Raya Sumatera Barat",
     clientWhatsapp: "6281277013300",
     status: "Selesai",
-    projectOfficer: "Rahma (Senior Planner)",
+    projectOfficer: "Rania Putri (Senior Planner)",
     totalContract: 19500000,
     notes: "Acara berjalan lancar dan tepat waktu.",
     checklist: {
@@ -1001,14 +1001,14 @@ export const INITIAL_FINANCE_ENTRIES = [
     bookingId: "BKG-201",
     packageId: "WO-01",
     packageCode: "WO-01",
-    packageName: "All-In Adzkia CC — One Stop Wedding",
+    packageName: "Signature All-In Ballroom — One Stop Wedding",
     coupleName: "Nadia & Farhan",
     eventDate: "2026-12-19",
     category: "DP",
     basePrice: 78500000,
     addonAmount: 3500000,
     amount: 30000000,
-    note: "DP Lock Date Adzkia CC."
+    note: "DP Lock Date Grand Convention Hall."
   },
   {
     id: "FIN-306",
@@ -1017,7 +1017,7 @@ export const INITIAL_FINANCE_ENTRIES = [
     bookingId: "BKG-201",
     packageId: "WO-01",
     packageCode: "WO-01",
-    packageName: "All-In Adzkia CC — One Stop Wedding",
+    packageName: "Signature All-In Ballroom — One Stop Wedding",
     coupleName: "Nadia & Farhan",
     eventDate: "2026-12-19",
     category: "Pelunasan",
@@ -1033,7 +1033,7 @@ export const INITIAL_FINANCE_ENTRIES = [
     bookingId: "BKG-201",
     packageId: "WO-01",
     packageCode: "WO-01",
-    packageName: "All-In Adzkia CC — One Stop Wedding",
+    packageName: "Signature All-In Ballroom — One Stop Wedding",
     coupleName: "Nadia & Farhan",
     eventDate: "2026-12-19",
     category: "Vendor Catering",
@@ -1047,7 +1047,7 @@ export const INITIAL_FINANCE_ENTRIES = [
     bookingId: "BKG-201",
     packageId: "WO-01",
     packageCode: "WO-01",
-    packageName: "All-In Adzkia CC — One Stop Wedding",
+    packageName: "Signature All-In Ballroom — One Stop Wedding",
     coupleName: "Nadia & Farhan",
     eventDate: "2026-12-19",
     category: "Vendor Dekor & MUA",
@@ -1061,14 +1061,14 @@ export const INITIAL_FINANCE_ENTRIES = [
     bookingId: "BKG-202",
     packageId: "WO-02",
     packageCode: "WO-02",
-    packageName: "Royal Baralek Auditorium UNP / LPMP",
+    packageName: "Royal Baralek Adat Minang Grand Auditorium",
     coupleName: "Aulia & Reza",
     eventDate: "2026-12-26",
     category: "DP",
     basePrice: 89000000,
     addonAmount: 2500000,
     amount: 27500000,
-    note: "DP 30% Lock Date Auditorium UNP + Live Streaming."
+    note: "DP 30% Lock Date Auditorium Utama + Live Streaming."
   },
   {
     id: "FIN-310",
@@ -1077,14 +1077,14 @@ export const INITIAL_FINANCE_ENTRIES = [
     bookingId: "BKG-203",
     packageId: "WO-04",
     packageCode: "WO-04",
-    packageName: "Intimate Garden Party & Bapelkes",
+    packageName: "Intimate Botanical Garden & Villa Party",
     coupleName: "Dinda & Kevin",
     eventDate: "2027-01-09",
     category: "DP",
     basePrice: 36500000,
     addonAmount: 0,
     amount: 11000000,
-    note: "DP 30% Lock Date Garden Party Bapelkes."
+    note: "DP 30% Lock Date Garden Party."
   },
   {
     id: "FIN-311",

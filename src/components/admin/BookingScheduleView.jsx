@@ -138,7 +138,7 @@ export function BookingScheduleView({
       venue: venue.trim() || 'Belum ditentukan',
       clientWhatsapp: normalizedWa,
       status,
-      projectOfficer: 'Sri Ayu Andhini',
+      projectOfficer: 'Nadia Kusuma',
       totalContract: Number(totalContract || chosenPkg?.basePrice || 0),
       checklist: {
         dekorasi: false,
@@ -337,7 +337,7 @@ export function BookingScheduleView({
                     {b.clientWhatsapp && (
                       <a
                         href={`https://api.whatsapp.com/send?phone=${b.clientWhatsapp}&text=${encodeURIComponent(
-                          `Halo Kak ${b.coupleName}, kami dari tim Pesona Wedding Organizer ingin update progres persiapan acara (${b.id}) tanggal ${formatDateId(b.eventDate)} di ${b.venue}.`
+                          `Halo Kak ${b.coupleName}, kami dari tim ${woConfig?.name || 'Seruni Wedding Organizer'} ingin update progres persiapan acara (${b.id}) tanggal ${formatDateId(b.eventDate)} di ${b.venue}.`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
@@ -558,7 +558,7 @@ export function BookingScheduleView({
                     type="text"
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
-                    placeholder="Adzkia CC / UNP / SMK 2 / Bapelkes"
+                    placeholder="Convention Hall / Auditorium / Villa / Gedung"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-[#3F5E4D]"
                   />
                 </div>

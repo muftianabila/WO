@@ -46,7 +46,7 @@ export function PortfolioSection({ portfolio = [] }) {
               Dokumentasi Nyata <span className="italic text-[#3F5E4D]">Momen Bahagia Klien</span>
             </h2>
             <p className="text-xs sm:text-sm text-stone-600">
-              Rangkaian hasil karya dekorasi, busana @pesona_attire, dan eksekusi Hari-H di berbagai gedung favorit Kota Padang.
+              Rangkaian hasil karya dekorasi, busana @seruni.attire, dan eksekusi Hari-H di berbagai gedung favorit Kota Padang.
             </p>
           </div>
 
@@ -371,11 +371,11 @@ export function VendorAndVenueSection({
           </div>
         )}
 
-        {/* ATTIRE COLLECTION GRID (@pesona_attire) */}
+        {/* ATTIRE COLLECTION GRID (@seruni.attire) */}
         {activeTab === 'attires' && (
           <div className="space-y-4 animate-fadeIn">
             <p className="text-xs text-stone-600 bg-white/80 px-4 py-2.5 rounded-2xl border border-[#E6D7B9]/70">
-              Koleksi busana resmi <strong>@pesona_attire</strong> — tersedia untuk dipilih dalam Paket All-In maupun disewa terpisah (pengantin, orang tua, &amp; keluarga).
+              Koleksi busana resmi <strong>@seruni.attire</strong> — tersedia untuk dipilih dalam Paket All-In maupun disewa terpisah (pengantin, orang tua, &amp; keluarga).
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {attires.map((atr) => (
@@ -405,7 +405,7 @@ export function VendorAndVenueSection({
                     </div>
                     <div className="pt-3 border-t border-stone-100">
                       <a
-                        href={makeInquiryWa(`Koleksi Attire ${atr.name} (${atr.code}) @pesona_attire`)}
+                        href={makeInquiryWa(`Koleksi Attire ${atr.name} (${atr.code}) @seruni.attire`)}
                         target="_blank"
                         rel="noreferrer"
                         className="w-full py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"

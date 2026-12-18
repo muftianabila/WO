@@ -280,7 +280,7 @@ export function AdminDashboardView({
                         {b.packageCode}
                       </span>
                       <span className="text-[11px] text-stone-400">
-                        PO: {b.projectOfficer || 'Andhini'}
+                        PO: {b.projectOfficer || 'Nadia Kusuma'}
                       </span>
                     </div>
                     <p className="text-xs text-stone-500 flex items-center gap-1.5">

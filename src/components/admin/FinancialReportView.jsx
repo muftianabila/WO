@@ -563,9 +563,9 @@ export function FinancialReportView({
               <div className="flex items-center justify-between gap-4 pb-4 border-b-2 border-[#3F5E4D]/25">
                 <div className="flex items-center gap-3">
                   <img
-                    src={woConfig?.logoUrl || '/images/logo-pesona-wedding.png'}
+                    src={woConfig?.logoUrl || '/images/wo-logo.svg'}
                     alt={woConfig?.name}
-                    className="w-14 h-14 rounded-full bg-black object-cover"
+                    className="w-14 h-14 rounded-xl bg-[#FAF8F3] p-1 border border-[#E6D7B9] object-contain"
                   />
                   <div>
                     <h3 className="font-serif text-2xl font-bold text-[#1F2421]">

@@ -16,7 +16,7 @@ import { PACKAGE_CATEGORIES } from '../../data/packageData';
 const INCLUSION_GROUPS = [
   'Tim WO',
   'Dekorasi & Pelaminan',
-  'Wardrobe (@pesona_attire) & Makeup',
+  'Wardrobe (@seruni.attire) & Makeup',
   'Catering',
   'Entertainment & MC',
   'Dokumentasi'

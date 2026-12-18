@@ -78,9 +78,9 @@ export function AdminLayout({
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <img
-            src={woConfig.logoUrl || '/images/logo-pesona-wedding.png'}
+            src={woConfig.logoUrl || '/images/wo-logo.svg'}
             alt={woConfig.name}
-            className="w-9 h-9 rounded-full bg-black object-cover ring-1 ring-[#B5945B]/70"
+            className="w-9 h-9 rounded-xl bg-[#FAF8F3] p-0.5 border border-[#E6D7B9] object-contain"
           />
           <div className="min-w-0">
             <p className="font-serif text-base font-bold truncate leading-tight">
@@ -124,9 +124,9 @@ export function AdminLayout({
         <div className="p-5 border-b border-stone-200/60 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <img
-              src={woConfig.logoUrl || '/images/logo-pesona-wedding.png'}
+              src={woConfig.logoUrl || '/images/wo-logo.svg'}
               alt={woConfig.name}
-              className="w-11 h-11 rounded-full bg-black object-cover ring-2 ring-[#B5945B]/60 flex-shrink-0"
+              className="w-11 h-11 rounded-xl bg-[#FAF8F3] p-0.5 border border-[#E6D7B9] object-contain flex-shrink-0"
             />
             <div className="min-w-0">
               <p className="font-serif text-lg font-bold leading-tight truncate">

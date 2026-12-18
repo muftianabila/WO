@@ -1,34 +1,33 @@
-// Konfigurasi Utama Brand Wedding Organizer — Pesona Wedding Organizer Padang
+// Konfigurasi Utama Brand Wedding Organizer (Dummy) — Seruni Wedding Organizer
 
 export const WO_CONFIG = {
-  name: "Pesona Wedding Organizer",
+  name: "Seruni Wedding Organizer",
   tagline: "One Stop For Your Wedding Solution • Padang",
-  logoUrl: "/images/logo-pesona-wedding.png",
-  logoFullUrl: "/images/logo-pesona-wedding.png",
+  logoUrl: "/images/wo-logo.svg",
+  logoFullUrl: "/images/wo-logo.svg",
   heroTitle: "Wujudkan Pernikahan",
-  heroHighlight: "Penuh Pesona & Terencana",
+  heroHighlight: "Elegan & Terencana",
   heroTitleSuffix: "Tanpa Rasa Cemas.",
   heroDesc:
-    "One Stop For Your Wedding Solution by Sri Ayu Andhini — Layanan lengkap Dekorasi, Busana (@pesona_attire), Makeup, Entertainment, Catering, hingga Eksekusi Hari-H di Kota Padang & Sumatera Barat.",
-  address: "Jl. Danau Kerinci No. 4, Ampang, Kec. Kuranji, Kota Padang, Sumatera Barat 25172",
+    "One Stop For Your Wedding Solution — Layanan lengkap Dekorasi & Pelaminan, Wardrobe (@seruni.attire), Makeup, Entertainment, Catering, hingga Eksekusi Hari-H yang hangat, rapi, dan tepat waktu.",
+  address: "Jl. Khatib Sulaiman No. 88, Lolong Belanti, Kec. Padang Utara, Kota Padang, Sumatera Barat 25136",
   city: "Padang & Sumatera Barat",
-  admin1Name: "Admin Pesona 1",
+  admin1Name: "Admin Planner 1",
   admin1Role: "Cek Tanggal & Booking Paket",
-  whatsappNumber: "6282384046861",
-  whatsappDisplay: "+62 823-8404-6861",
-  admin2Name: "Admin Pesona 2",
+  whatsappNumber: "6281200001101",
+  whatsappDisplay: "+62 812-0000-1101",
+  admin2Name: "Admin Planner 2",
   admin2Role: "Konsultasi Custom & Vendor",
-  whatsappNumber2: "6282384046861",
-  whatsappDisplay2: "+62 823-8404-6861",
-  ownerWhatsapp: "6282384046861",
-  ownerWhatsappDisplay: "+62 823-8404-6861",
-  instagram: "@pesonawedding_organizer",
-  instagramUrl: "https://www.instagram.com/pesonawedding_organizer/",
-  attireInstagram: "@pesona_attire",
-  attireInstagramUrl: "https://www.instagram.com/pesona_attire/",
-  linktreeUrl: "https://linktr.ee/Andini0310",
-  tiktok: "",
-  tiktokUrl: "",
+  whatsappNumber2: "6281200001102",
+  whatsappDisplay2: "+62 812-0000-1102",
+  ownerWhatsapp: "6281200001100",
+  ownerWhatsappDisplay: "+62 812-0000-1100",
+  instagram: "@seruni.weddingorganizer",
+  instagramUrl: "https://www.instagram.com/seruni.weddingorganizer/",
+  attireInstagram: "@seruni.attire",
+  attireInstagramUrl: "https://www.instagram.com/seruni.attire/",
+  tiktok: "@seruni.wo",
+  tiktokUrl: "https://www.tiktok.com/@seruni.wo",
   openingHours: "Senin – Minggu: 09:00 – 18:00 WIB (Konsultasi 1-on-1 by Appointment)",
   dpPercent: 30,
   settlementDeadlineDays: 14, // Pelunasan maksimal H-14
@@ -55,17 +54,17 @@ export const WO_CONFIG = {
     {
       id: "freeConsultation",
       title: "Free Konsultasi 1-on-1",
-      desc: "Diskusikan impian pernikahan, estimasi anggaran, serta ketersediaan tanggal secara gratis bersama tim Pesona Wedding Organizer.",
+      desc: "Diskusikan impian pernikahan, estimasi anggaran, serta ketersediaan tanggal secara gratis bersama tim Seruni Wedding Organizer.",
       enabled: true
     }
   ],
   terms: [
-    "Penguncian tanggal acara (Lock Date) dinyatakan resmi setelah pembayaran DP minimal 30% dari total nilai paket melalui rekening resmi Pesona Wedding Organizer.",
+    "Penguncian tanggal acara (Lock Date) dinyatakan resmi setelah pembayaran DP minimal 30% dari total nilai paket melalui rekening resmi Seruni Wedding Organizer.",
     "Pelunasan sisa pembayaran paket dilakukan bertahap dan wajib lunas maksimal H-14 sebelum hari pelaksanaan acara.",
     "Perubahan jadwal (Reschedule) dapat diajukan maksimal 1 kali paling lambat H-30 sebelum tanggal acara, menyesuaikan ketersediaan slot tim & vendor.",
     "Pembatalan sepihak setelah Lock Date mengakibatkan DP yang sudah masuk tidak dapat dikembalikan (non-refundable).",
     "Untuk paket All-In, klien tetap diperbolehkan membawa vendor tambahan dari luar (seperti photobooth atau hiburan) dengan pemberitahuan sebelum Technical Meeting.",
-    "Konsultasi 1-on-1 di kantor kami (Jl. Danau Kerinci No. 4, Ampang, Padang) bersifat gratis dengan membuat janji temu terlebih dahulu melalui WhatsApp Admin."
+    "Konsultasi 1-on-1 di galeri/kantor kami (Jl. Khatib Sulaiman No. 88, Padang) bersifat gratis dengan membuat janji temu terlebih dahulu melalui WhatsApp Admin."
   ]
 };
 
@@ -76,13 +75,13 @@ export const INITIAL_TESTIMONIALS = [
     event: "Ballroom Wedding • 500 Pax",
     packageName: "Signature All-In Ballroom (WO-01)",
     quote:
-      "Dari awal konsultasi sampai resepsi selesai, tim Pesona WO luar biasa ramah dan sigap. Orang tua dan keluarga benar-benar bisa duduk santai menikmati acara karena rundown dan semua vendor di-handle dengan sangat rapi."
+      "Dari awal konsultasi sampai resepsi selesai, tim Seruni WO luar biasa ramah dan sigap. Orang tua dan keluarga benar-benar bisa duduk santai menikmati acara karena rundown dan semua vendor di-handle dengan sangat rapi."
   },
   {
     id: "testi-2",
     name: "Aulia & Reza",
-    event: "Baralek Adat Minang • 400 Pax",
-    packageName: "Royal Adat Minang (WO-02)",
+    event: "Baralek Adat Minang • 600 Pax",
+    packageName: "Royal Baralek Grand Auditorium (WO-02)",
     quote:
       "Busana pengantin dan dekorasinya menawan sekali! Prosesi adat Minang berjalan tepat waktu, semua tamu VIP terlayani dengan baik, dan hasil dokumentasinya memukau."
   },
@@ -90,16 +89,16 @@ export const INITIAL_TESTIMONIALS = [
     id: "testi-3",
     name: "Riska & Dimas",
     event: "Akad Nikah • 100 Pax",
-    packageName: "Sakral Akad Nikah Complete (WO-04)",
+    packageName: "Sakral Akad Nikah Complete + Attire (WO-05)",
     quote:
-      "Akad nikah kami terasa hangat, khidmat, dan bebas panik. Mulai dari koordinasi KUA, seserahan, sampai arahin sesi foto keluarga semuanya teratur bersama tim Pesona Wedding Organizer!"
+      "Akad nikah kami terasa hangat, khidmat, dan bebas panik. Mulai dari koordinasi KUA, seserahan, sampai arahin sesi foto keluarga semuanya teratur bersama tim Seruni Wedding Organizer!"
   }
 ];
 
 export const INITIAL_FAQS = [
   {
     id: "faq-1",
-    q: "Bagaimana aturan DP dan sistem termin pelunasan di Pesona Wedding Organizer?",
+    q: "Bagaimana aturan DP dan sistem termin pelunasan di Seruni Wedding Organizer?",
     a: "Untuk mengunci tanggal (Lock Date), cukup melakukan pembayaran DP sebesar 30% dari nilai paket. Sisa pembayaran dapat dicicil dalam 2 termin dan dilunasi paling lambat H-14 sebelum hari acara."
   },
   {
@@ -109,8 +108,8 @@ export const INITIAL_FAQS = [
   },
   {
     id: "faq-3",
-    q: "Area layanan Pesona Wedding Organizer mencakup kota mana saja?",
-    a: "Kami berbasis di Kota Padang (Jl. Danau Kerinci No. 4, Ampang, Kuranji) dan melayani seluruh wilayah Sumatera Barat (Bukittinggi, Payakumbuh, Solok, Pariaman, Batusangkar, Padang Panjang) serta acara luar kota dengan penyesuaian akomodasi tim."
+    q: "Area layanan Seruni Wedding Organizer mencakup kota mana saja?",
+    a: "Kami berbasis di Kota Padang (Jl. Khatib Sulaiman No. 88, Padang Utara) dan melayani seluruh wilayah Sumatera Barat (Bukittinggi, Payakumbuh, Solok, Pariaman, Batusangkar, Padang Panjang) serta acara luar kota dengan penyesuaian akomodasi tim."
   },
   {
     id: "faq-4",
@@ -120,6 +119,6 @@ export const INITIAL_FAQS = [
   {
     id: "faq-5",
     q: "Apakah paket bisa di-custom sesuai jumlah tamu (pax) dan anggaran?",
-    a: "Sangat bisa. Anda dapat mencoba simulasi add-on di detail paket lalu klik WhatsApp Admin Pesona 2 (Konsultasi Custom & Vendor) untuk penyesuaian jumlah tamu, venue, dekorasi, maupun pilihan busana."
+    a: "Sangat bisa. Anda dapat mencoba simulasi add-on di detail paket lalu klik WhatsApp Admin Planner 2 (Konsultasi Custom & Vendor) untuk penyesuaian jumlah tamu, venue, dekorasi, maupun pilihan busana."
   }
 ];

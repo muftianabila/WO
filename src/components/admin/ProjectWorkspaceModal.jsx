@@ -288,7 +288,7 @@ export function ProjectWorkspaceModal({
                 <div className="md:col-span-7 space-y-2">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#DFC38D] text-[10.5px] font-bold">
                     <UserCheck className="w-3.5 h-3.5" />
-                    <span>Project Officer: {booking.projectOfficer || 'Sri Ayu Andhini'}</span>
+                    <span>Project Officer: {booking.projectOfficer || 'Nadia Kusuma'}</span>
                   </div>
                   <h3 className="font-serif text-2xl sm:text-3xl font-bold">
                     Kesiapan Proyek: {overallScore}%
@@ -352,7 +352,7 @@ export function ProjectWorkspaceModal({
             <div className="space-y-4 animate-fadeIn">
               <div className="bg-white rounded-3xl p-4 border border-[#E6D7B9] space-y-3">
                 <p className="font-bold text-stone-800">
-                  Kunci Vendor / Koleksi @pesona_attire / Vendor Luar Klien ke Proyek Ini
+                  Kunci Vendor / Koleksi @seruni.attire / Vendor Luar Klien ke Proyek Ini
                 </p>
                 <form
                   onSubmit={handleAddProjectVendor}
@@ -365,7 +365,7 @@ export function ProjectWorkspaceModal({
                   >
                     <option value="Makeup Artist (MUA)">Makeup Artist (MUA)</option>
                     <option value="Dokumentasi (Foto & Video)">Dokumentasi (Foto &amp; Video)</option>
-                    <option value="Wardrobe (@pesona_attire)">Wardrobe (@pesona_attire)</option>
+                    <option value="Wardrobe (@seruni.attire)">Wardrobe (@seruni.attire)</option>
                     <option value="Dekorasi & Pelaminan">Dekorasi &amp; Pelaminan</option>
                     <option value="Catering">Catering</option>
                     <option value="Entertainment & MC">Entertainment &amp; MC</option>
@@ -453,7 +453,7 @@ export function ProjectWorkspaceModal({
                       {pv.contact && (
                         <a
                           href={`https://api.whatsapp.com/send?phone=${pv.contact}&text=${encodeURIComponent(
-                            `Halo tim ${pv.vendorName}, koordinasi acara *${booking.coupleName}* (${booking.eventDate} di ${booking.venue}) dari ${woConfig?.name || 'Pesona WO'}.`
+                            `Halo tim ${pv.vendorName}, koordinasi acara *${booking.coupleName}* (${booking.eventDate} di ${booking.venue}) dari ${woConfig?.name || 'Seruni WO'}.`
                           )}`}
                           target="_blank"
                           rel="noreferrer"
@@ -529,7 +529,7 @@ export function ProjectWorkspaceModal({
                   type="text"
                   value={newTaskPic}
                   onChange={(e) => setNewTaskPic(e.target.value)}
-                  placeholder="PIC (mis. Andhini)"
+                  placeholder="PIC (mis. Nadia)"
                   className="sm:col-span-2 px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
                 />
                 <button
@@ -738,14 +738,14 @@ export function ProjectWorkspaceModal({
                 <div className="p-4 sm:p-5 bg-[#EEF3EF]/70 border-b border-[#CBD9CF] flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-[#9A7B43]">
-                      MASTER RUNDOWN HARI-H • {woConfig?.name || 'Pesona Wedding Organizer'}
+                      MASTER RUNDOWN HARI-H • {woConfig?.name || 'Seruni Wedding Organizer'}
                     </p>
                     <h3 className="font-serif text-xl font-bold text-[#1F2421]">
                       {booking.coupleName} ({booking.eventDate}) — {booking.venue}
                     </h3>
                   </div>
                   <span className="font-mono text-xs font-bold text-[#3F5E4D]">
-                    PO: {booking.projectOfficer || 'Andhini'}
+                    PO: {booking.projectOfficer || 'Nadia Kusuma'}
                   </span>
                 </div>
 

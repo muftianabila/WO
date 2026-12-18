@@ -41,9 +41,9 @@ export function Footer({ woConfig = WO_CONFIG }) {
           <div className="space-y-4 md:col-span-5">
             <div className="flex items-center gap-3.5">
               <img
-                src={cfg.logoUrl || '/images/logo-pesona-wedding.png'}
+                src={cfg.logoUrl || '/images/wo-logo.svg'}
                 alt={`Logo ${cfg.name}`}
-                className="w-14 h-14 object-cover rounded-full bg-black ring-2 ring-[#DFC38D]/60 flex-shrink-0 shadow-sm"
+                className="w-14 h-14 object-contain rounded-xl bg-[#FAF8F3] p-1 ring-1 ring-[#DFC38D]/50 flex-shrink-0 shadow-sm"
               />
               <div className="min-w-0">
                 <h3 className="font-serif text-2xl font-bold tracking-wide text-white leading-tight">
@@ -78,7 +78,7 @@ export function Footer({ woConfig = WO_CONFIG }) {
 
                 {cfg.attireInstagram && (
                   <a
-                    href={cfg.attireInstagramUrl || 'https://www.instagram.com/pesona_attire/'}
+                    href={cfg.attireInstagramUrl || 'https://www.instagram.com/seruni.attire/'}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-[#3F5E4D]/35 border border-white/10 hover:border-[#DFC38D]/40 text-xs text-stone-200 hover:text-[#DFC38D] transition-colors"

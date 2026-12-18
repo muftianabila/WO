@@ -68,11 +68,11 @@ export function Navbar({
             }}
             className="cursor-pointer group flex items-center gap-2.5 sm:gap-3.5 select-none min-w-0"
           >
-            <div className="relative flex-shrink-0 w-11 h-11 sm:w-13 sm:h-13 rounded-full overflow-hidden ring-2 ring-[#B5945B]/70 shadow-sm bg-black">
+            <div className="relative flex-shrink-0 w-11 h-11 sm:w-13 sm:h-13 rounded-xl overflow-hidden ring-1 ring-[#E6D7B9] shadow-xs bg-[#FAF8F3] p-0.5">
               <img
-                src={woConfig.logoUrl || '/images/logo-pesona-wedding.png'}
+                src={woConfig.logoUrl || '/images/wo-logo.svg'}
                 alt={woConfig.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
               />
             </div>
             <div className="flex flex-col min-w-0">

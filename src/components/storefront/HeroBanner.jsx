@@ -105,7 +105,7 @@ export function HeroBanner({
               <div className="relative rounded-[28px] overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-[#EEF3EF]">
                 <img
                   src="/images/qatalog/jbq_01_akad_blush_studio.jpg"
-                  alt="Pesona Wedding Organizer Showcase"
+                  alt="Seruni Wedding Organizer Showcase"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1C221E]/70 via-transparent to-transparent" />

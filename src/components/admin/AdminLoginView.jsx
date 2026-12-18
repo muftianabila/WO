@@ -61,11 +61,11 @@ export function AdminLoginView({
 
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E6D7B9] shadow-sm space-y-6">
           <div className="text-center space-y-2.5">
-            <div className="w-24 h-24 rounded-full bg-black border-2 border-[#B5945B]/75 shadow-md flex items-center justify-center mx-auto overflow-hidden">
+            <div className="w-24 h-24 rounded-2xl bg-[#FAF8F3] border border-[#E6D7B9] shadow-xs flex items-center justify-center mx-auto overflow-hidden p-1.5">
               <img
-                src={woConfig.logoFullUrl || '/images/logo-pesona-wedding.png'}
+                src={woConfig.logoFullUrl || '/images/wo-logo.svg'}
                 alt={`${woConfig.name} Logo`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
             <div>

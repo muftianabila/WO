@@ -56,7 +56,7 @@ export function ContentDirectoryAdmin({
   const [vndName, setVndName] = useState('');
   const [vndCategory, setVndCategory] = useState('Dekorasi & Pelaminan');
   const [vndStatus, setVndStatus] = useState('In-House');
-  const [vndInstagram, setVndInstagram] = useState('@pesonawedding_organizer');
+  const [vndInstagram, setVndInstagram] = useState('@seruni.weddingorganizer');
   const [vndSpecialty, setVndSpecialty] = useState('');
 
   // Attire Form
@@ -162,7 +162,7 @@ export function ContentDirectoryAdmin({
       id: `testi-${Date.now().toString().slice(-4)}`,
       name: testiName.trim(),
       event: testiEvent.trim() || 'Wedding Padang',
-      packageName: testiPkg.trim() || 'Paket All-In Pesona WO',
+      packageName: testiPkg.trim() || 'Paket All-In Seruni WO',
       quote: testiQuote.trim()
     });
     setTestiName('');
@@ -530,7 +530,7 @@ export function ContentDirectoryAdmin({
               type="text"
               value={vndInstagram}
               onChange={(e) => setVndInstagram(e.target.value)}
-              placeholder="Instagram (mis. @pesona_attire)"
+              placeholder="Instagram (mis. @seruni.attire)"
               className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200"
             />
             <textarea
@@ -582,7 +582,7 @@ export function ContentDirectoryAdmin({
         </div>
       )}
 
-      {/* TAB 3B: ATTIRE (@pesona_attire) */}
+      {/* TAB 3B: ATTIRE (@seruni.attire) */}
       {activeTab === 'attires' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start text-xs">
           <form
@@ -590,7 +590,7 @@ export function ContentDirectoryAdmin({
             className="lg:col-span-5 bg-white rounded-3xl p-5 border border-stone-200/80 space-y-3"
           >
             <h2 className="font-serif text-xl font-bold text-stone-900">
-              Tambah Koleksi @pesona_attire
+              Tambah Koleksi @seruni.attire
             </h2>
             <div className="grid grid-cols-3 gap-2">
               <input
@@ -729,7 +729,7 @@ export function ContentDirectoryAdmin({
                   type="text"
                   value={testiEvent}
                   onChange={(e) => setTestiEvent(e.target.value)}
-                  placeholder="Acara (mis. Adzkia CC • 500 Pax)"
+                  placeholder="Acara (mis. Ballroom • 500 Pax)"
                   className="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200"
                 />
               </div>

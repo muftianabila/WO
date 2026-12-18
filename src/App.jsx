@@ -49,17 +49,17 @@ import {
 } from './data/woConfigData';
 
 const STORAGE_KEYS = {
-  settings: 'wo_settings_pesona_v2',
-  packages: 'wo_packages_pesona_v2',
-  addons: 'wo_addons_pesona_v2',
-  portfolio: 'wo_portfolio_pesona_v1',
-  venues: 'wo_venues_pesona_v1',
-  vendors: 'wo_vendors_pesona_v1',
-  attires: 'wo_attires_pesona_v1',
-  testimonials: 'wo_testimonials_pesona_v1',
-  faqs: 'wo_faqs_pesona_v1',
-  bookings: 'wo_bookings_pesona_v4',
-  finance: 'wo_finance_pesona_v2',
+  settings: 'wo_settings_seruni_v1',
+  packages: 'wo_packages_seruni_v1',
+  addons: 'wo_addons_seruni_v1',
+  portfolio: 'wo_portfolio_seruni_v1',
+  venues: 'wo_venues_seruni_v1',
+  vendors: 'wo_vendors_seruni_v1',
+  attires: 'wo_attires_seruni_v1',
+  testimonials: 'wo_testimonials_seruni_v1',
+  faqs: 'wo_faqs_seruni_v1',
+  bookings: 'wo_bookings_seruni_v1',
+  finance: 'wo_finance_seruni_v1',
   auth: 'wo_admin_auth_v1'
 };
 
@@ -520,7 +520,7 @@ export default function App() {
       writeJsonStorage(STORAGE_KEYS.attires, updated);
       return updated;
     });
-    showToast('Koleksi attire @pesona_attire berhasil ditambahkan!');
+    showToast('Koleksi attire @seruni.attire berhasil ditambahkan!');
   };
   const handleDeleteAttire = (id) => {
     setAttires((prev) => {

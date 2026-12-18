@@ -62,8 +62,8 @@ export function ProductDetailModal({
   const [eventDate, setEventDate] = useState('');
   const [venue, setVenue] = useState('');
   const [clientWhatsapp, setClientWhatsapp] = useState('');
-  const [selectedAttire, setSelectedAttire] = useState('Diskusi saat Fitting @pesona_attire');
-  const [selectedMua, setSelectedMua] = useState('Rekanan WO (Lany Pertiwi & Partner MUA)');
+  const [selectedAttire, setSelectedAttire] = useState('Diskusi saat Fitting @seruni.attire');
+  const [selectedMua, setSelectedMua] = useState('Rekanan WO (Kirana Bridal & Partner MUA)');
   const [selectedPhoto, setSelectedPhoto] = useState('Rekanan WO (Lensa Kinanti Cinema & Photo)');
   const [notes, setNotes] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState(null);
@@ -159,7 +159,7 @@ export function ProductDetailModal({
       venue: venue.trim() || 'Belum ditentukan',
       clientWhatsapp: normalizedWa,
       status: 'Prospek',
-      projectOfficer: 'Sri Ayu Andhini',
+      projectOfficer: 'Nadia Kusuma',
       totalContract: estimatedTotal,
       checklist: {
         dekorasi: false,
@@ -233,9 +233,9 @@ export function ProductDetailModal({
 
   const admin1Phone = cfg.whatsappNumber || WO_CONFIG.whatsappNumber;
   const admin2Phone = cfg.whatsappNumber2 || WO_CONFIG.whatsappNumber2 || admin1Phone;
-  const admin1Name = cfg.admin1Name || 'Admin Pesona 1';
+  const admin1Name = cfg.admin1Name || 'Admin Planner 1';
   const admin1Role = cfg.admin1Role || 'Cek Tanggal & Booking Paket';
-  const admin2Name = cfg.admin2Name || 'Admin Pesona 2';
+  const admin2Name = cfg.admin2Name || 'Admin Planner 2';
   const admin2Role = cfg.admin2Role || 'Konsultasi Custom & Vendor';
 
   return (
@@ -695,15 +695,15 @@ export function ProductDetailModal({
                   </p>
                   <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-stone-600 block">
-                      Pilihan Busana (@pesona_attire)
+                      Pilihan Busana (@seruni.attire)
                     </label>
                     <select
                       value={selectedAttire}
                       onChange={(e) => setSelectedAttire(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl bg-white border border-[#E6D7B9] text-[11.5px]"
                     >
-                      <option value="Diskusi saat Fitting @pesona_attire">
-                        Diskusi &amp; Pilih saat Fitting (@pesona_attire)
+                      <option value="Diskusi saat Fitting @seruni.attire">
+                        Diskusi &amp; Pilih saat Fitting (@seruni.attire)
                       </option>
                       {attires.map((a) => (
                         <option key={a.id} value={`${a.code} — ${a.name}`}>
@@ -733,7 +733,7 @@ export function ProductDetailModal({
                             </option>
                           ))
                         ) : (
-                          <option value="Rekanan WO (Lany Pertiwi & Partner MUA)">
+                          <option value="Rekanan WO (Kirana Bridal & Partner MUA)">
                             Pakai MUA Rekanan WO
                           </option>
                         )}
